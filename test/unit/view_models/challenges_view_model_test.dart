@@ -7,6 +7,9 @@ import 'package:quizlet/models/game_settings.dart';
 import 'package:quizlet/data/api/trivia_api.dart';
 import 'package:quizlet/models/trivia_question.dart';
 import 'package:quizlet/repositories/trivia_repository.dart';
+import 'package:quizlet/repositories/challenge_repository.dart';
+
+import '../../helpers/fake_challenge_cache.dart';
 
 class MockTriviaRepository extends Mock implements TriviaRepository {}
 
@@ -36,7 +39,7 @@ FriendChallenge challenge(String id, String sender, String recipient) =>
       recipientUid: recipient,
       category: 'Science',
       difficulty: 'Easy',
-      questionCount: 5,
+      questions: const [],
       createdAt: null,
     );
 
@@ -50,7 +53,14 @@ void main() {
   setUp(() {
     db = FakeFirebaseFirestore();
     trivia = MockTriviaRepository();
-    model = ChallengesViewModel(me, store: ChallengeStore(db), trivia: trivia);
+    model = ChallengesViewModel(
+      me,
+      repository: ChallengeRepository(
+        store: ChallengeStore(db),
+        cache: FakeChallengeCache(),
+      ),
+      trivia: trivia,
+    );
     when(
       () => trivia.loadRound(any()),
     ).thenAnswer((_) async => (questions: questions, offline: false));

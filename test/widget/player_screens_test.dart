@@ -21,7 +21,10 @@ import 'package:quizlet/views/screens/daily_challenge_screen.dart';
 import 'package:quizlet/views/screens/match_history_screen.dart';
 import 'package:quizlet/views/screens/profile_screen.dart';
 import 'package:quizlet/views/screens/settings_screen.dart';
+import 'package:quizlet/repositories/challenge_repository.dart';
+import 'package:quizlet/repositories/match_repository.dart';
 
+import '../helpers/fake_challenge_cache.dart';
 import '../helpers/question_harness.dart';
 
 class MockProfile extends Mock implements ProfileViewModel {}
@@ -99,7 +102,7 @@ void main() {
       ).thenAnswer((_) async => DailyProgress(lastDay, 4));
       final model = DailyChallengeViewModel(
         uid: 'me',
-        store: store,
+        repository: MatchRepository(daily: store),
         clock: () => DateTime(2026, 12, 16, 20),
       );
       addTearDown(model.dispose);
@@ -124,7 +127,9 @@ void main() {
         ),
       ],
     );
-    final model = MatchHistoryViewModel(ownerUid: 'me', store: store);
+    final model = MatchHistoryViewModel(ownerUid: 'me',
+      repository: MatchRepository(history: store),
+    );
     addTearDown(model.dispose);
 
     await show(tester, MatchHistoryScreen(ownerUid: 'me', viewModel: model));
@@ -150,8 +155,11 @@ void main() {
     final model = ChallengeDetailsViewModel(
       id: 'c1',
       uid: 'me',
-      store: ChallengeStore(db),
-      pendingScores: queue,
+      repository: ChallengeRepository(
+        store: ChallengeStore(db),
+        cache: FakeChallengeCache(),
+        scores: queue,
+      ),
     );
     addTearDown(model.dispose);
 

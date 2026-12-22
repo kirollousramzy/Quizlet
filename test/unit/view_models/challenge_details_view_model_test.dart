@@ -6,6 +6,9 @@ import 'package:quizlet/view_models/challenge_details_view_model.dart';
 import 'package:quizlet/data/firebase/challenge_store.dart';
 import 'package:quizlet/data/local/pending_score_store.dart';
 import 'package:quizlet/models/trivia_question.dart';
+import 'package:quizlet/repositories/challenge_repository.dart';
+
+import '../../helpers/fake_challenge_cache.dart';
 
 class MockPendingScoreStore extends Mock implements PendingScoreStore {}
 
@@ -26,7 +29,7 @@ const sent = FriendChallenge(
   recipientUid: friend,
   category: 'Science',
   difficulty: 'Easy',
-  questionCount: 5,
+  questions: [],
   createdAt: null,
 );
 
@@ -44,8 +47,11 @@ void main() {
     final created = ChallengeDetailsViewModel(
       id: 'c1',
       uid: uid,
-      store: ChallengeStore(db),
-      pendingScores: pending,
+      repository: ChallengeRepository(
+        store: ChallengeStore(db),
+        cache: FakeChallengeCache(),
+        scores: pending,
+      ),
     );
     addTearDown(created.dispose);
     return created;

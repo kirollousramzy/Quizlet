@@ -5,6 +5,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:quizlet/data/local/daily_progress.dart';
 import 'package:quizlet/view_models/home_view_model.dart';
 import 'package:quizlet/services/quiz_notifications.dart';
+import 'package:quizlet/repositories/match_repository.dart';
 
 class MockFirebaseAuth extends Mock implements FirebaseAuth {}
 
@@ -45,7 +46,7 @@ void main() {
   HomeViewModel model({bool notificationsSupported = false}) {
     final created = HomeViewModel(
       auth: auth,
-      dailyStore: daily,
+      repository: MatchRepository(daily: daily),
       notifications: notifications,
       notificationsSupported: notificationsSupported,
     );
@@ -183,6 +184,16 @@ void main() {
       model(notificationsSupported: true).startNotificationChecks();
 
       verify(() => notifications.check(me)).called(1);
+    });
+
+    test('asks for the permission when notifications are supported', () {
+      when(
+        () => notifications.requestPermission(),
+      ).thenAnswer((_) async => true);
+
+      model(notificationsSupported: true).askForNotifications();
+
+      verify(() => notifications.requestPermission()).called(1);
     });
 
     test('do nothing where notifications are not supported', () {

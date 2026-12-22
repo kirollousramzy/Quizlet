@@ -8,7 +8,9 @@ import 'package:quizlet/views/screens/challenges_screen.dart';
 import 'package:quizlet/view_models/challenges_view_model.dart';
 import 'package:quizlet/models/trivia_question.dart';
 import 'package:quizlet/repositories/trivia_repository.dart';
+import 'package:quizlet/repositories/challenge_repository.dart';
 
+import '../helpers/fake_challenge_cache.dart';
 import '../helpers/question_harness.dart';
 
 class MockTriviaRepository extends Mock implements TriviaRepository {}
@@ -24,7 +26,10 @@ void main() {
     db = FakeFirebaseFirestore();
     model = ChallengesViewModel(
       me,
-      store: ChallengeStore(db),
+      repository: ChallengeRepository(
+        store: ChallengeStore(db),
+        cache: FakeChallengeCache(),
+      ),
       trivia: MockTriviaRepository(),
     );
   });
@@ -57,8 +62,9 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(home: ChallengesScreen(uid: me, viewModel: model)),
     );
-    await tester.pump();
-    await tester.pump();
+    for (var i = 0; i < 5; i++) {
+      await tester.pump();
+    }
   }
 
   testWidgets('says when no challenges were received', (tester) async {

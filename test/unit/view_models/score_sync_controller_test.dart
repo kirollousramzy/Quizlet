@@ -3,6 +3,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:quizlet/data/firebase/firestore_score_store.dart';
 import 'package:quizlet/data/local/pending_score_store.dart';
 import 'package:quizlet/view_models/score_sync_controller.dart';
+import 'package:quizlet/repositories/score_repository.dart';
 
 import '../../helpers/settle.dart';
 
@@ -34,9 +35,8 @@ void main() {
 
   Future<ScoreSyncController> signIn({Future<void> Function()? profile}) async {
     final sync = ScoreSyncController(
-      uploadProfile: profile,
-      queue: queue,
-      cloud: cloud,
+      uploadChanges: profile,
+      repository: ScoreRepository(queue: queue, cloud: cloud),
     );
     addTearDown(sync.dispose);
     sync.setOwner('me');

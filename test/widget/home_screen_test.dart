@@ -10,6 +10,7 @@ import 'package:quizlet/data/local/player_store.dart';
 import 'package:quizlet/view_models/profile_view_model.dart';
 import 'package:quizlet/services/quiz_notifications.dart';
 import 'package:quizlet/view_models/score_sync_controller.dart';
+import 'package:quizlet/repositories/match_repository.dart';
 
 import '../helpers/question_harness.dart';
 
@@ -70,7 +71,7 @@ void main() {
 
     final home = HomeViewModel(
       auth: auth,
-      dailyStore: daily,
+      repository: MatchRepository(daily: daily),
       notifications: notifications,
       notificationsSupported: false,
     );

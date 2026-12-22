@@ -6,6 +6,7 @@ import 'package:quizlet/views/screens/question_packs_screen.dart';
 import 'package:quizlet/view_models/question_packs_view_model.dart';
 import 'package:quizlet/data/firebase/shared_question_pack_store.dart';
 import 'package:quizlet/models/trivia_question.dart';
+import 'package:quizlet/repositories/question_pack_repository.dart';
 
 import '../helpers/question_harness.dart';
 
@@ -36,6 +37,7 @@ void main() {
   setUp(() {
     store = MockQuestionPackStore();
     shared = MockSharedQuestionPackStore();
+    when(() => shared.newCode()).thenReturn('abcdefghij0123456789');
     when(() => store.list('me')).thenAnswer(
       (_) async => [(id: 1, title: 'Capitals', questionCount: 5)],
     );
@@ -46,8 +48,7 @@ void main() {
     final model = QuestionPacksViewModel(
       ownerUid: 'me',
       canShare: canShare,
-      store: store,
-      sharedStore: shared,
+      repository: QuestionPackRepository(store: store, shared: shared),
     );
     addTearDown(model.dispose);
     setScreenSize(tester, const Size(500, 1000));
@@ -96,7 +97,7 @@ void main() {
 
   testWidgets('shows the share code of a published pack', (tester) async {
     when(
-      () => shared.publish(any(), ownerUid: 'me'),
+      () => shared.publish(any(), ownerUid: 'me', code: any(named: 'code')),
     ).thenAnswer((_) async => 'abcdefghij0123456789');
     await pumpScreen(tester);
 
@@ -116,7 +117,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('Sign in with an account to share packs.'), findsOneWidget);
-    verifyNever(() => shared.publish(any(), ownerUid: any(named: 'ownerUid')));
+    verifyNever(() => shared.publish(any(), ownerUid: any(named: 'ownerUid'), code: any(named: 'code')));
   });
 
   testWidgets('checks the pack code before importing', (tester) async {

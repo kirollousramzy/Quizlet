@@ -6,6 +6,7 @@ import 'package:quizlet/models/match_result.dart';
 import 'package:quizlet/data/local/player_store.dart';
 import 'package:quizlet/view_models/results_view_model.dart';
 import 'package:quizlet/view_models/score_sync_controller.dart';
+import 'package:quizlet/repositories/match_repository.dart';
 
 class MockMatchHistoryStore extends Mock implements MatchHistoryStore {}
 
@@ -87,8 +88,7 @@ void main() {
       dailyDate: dailyDate,
       onSaved: onSaved,
       sync: sync,
-      history: history,
-      daily: daily,
+      repository: MatchRepository(history: history, daily: daily),
     );
     addTearDown(created.dispose);
     return created;

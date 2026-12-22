@@ -11,12 +11,12 @@ void main() {
         InMemorySharedPreferencesAsync.empty();
   });
 
-  test('uses the system theme and no notifications on first launch', () async {
+  test('uses the system theme and all notifications on first launch', () async {
     final settings = await AppSettings.load();
 
     expect(settings.theme, ThemeMode.system);
     for (final kind in NotificationKind.values) {
-      expect(settings.enabled(kind), isFalse);
+      expect(settings.enabled(kind), isTrue);
     }
   });
 

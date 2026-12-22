@@ -3,6 +3,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:quizlet/view_models/question_pack_editor_view_model.dart';
 import 'package:quizlet/data/local/question_pack_store.dart';
 import 'package:quizlet/models/trivia_question.dart';
+import 'package:quizlet/repositories/question_pack_repository.dart';
 
 class MockQuestionPackStore extends Mock implements QuestionPackStore {}
 
@@ -33,7 +34,7 @@ void main() {
     final created = QuestionPackEditorViewModel(
       ownerUid: 'me',
       pack: pack,
-      store: store,
+      repository: QuestionPackRepository(store: store),
     );
     addTearDown(created.dispose);
     return created;

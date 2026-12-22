@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:quizlet/data/local/question_pack_store.dart';
 import 'package:quizlet/view_models/question_packs_view_model.dart';
 import 'package:quizlet/data/firebase/shared_question_pack_store.dart';
 import 'package:quizlet/models/trivia_question.dart';
+import 'package:quizlet/repositories/question_pack_repository.dart';
 
 class MockQuestionPackStore extends Mock implements QuestionPackStore {}
 
@@ -30,6 +33,7 @@ void main() {
   setUp(() {
     store = MockQuestionPackStore();
     shared = MockSharedQuestionPackStore();
+    when(() => shared.newCode()).thenReturn('abcdefghij0123456789');
     when(() => store.list('me')).thenAnswer(
       (_) async => [(id: 1, title: 'Capitals', questionCount: 5)],
     );
@@ -41,8 +45,7 @@ void main() {
     final created = QuestionPacksViewModel(
       ownerUid: 'me',
       canShare: canShare,
-      store: store,
-      sharedStore: shared,
+      repository: QuestionPackRepository(store: store, shared: shared),
     );
     addTearDown(created.dispose);
     return created;
@@ -138,11 +141,27 @@ void main() {
   group('sharing', () {
     test('publishes the pack and returns its code', () async {
       when(
-        () => shared.publish(any(), ownerUid: 'me'),
+        () => shared.publish(any(), ownerUid: 'me', code: any(named: 'code')),
       ).thenAnswer((_) async => 'abcdefghij0123456789');
 
-      expect(await model().publish(1), 'abcdefghij0123456789');
-      verify(() => shared.publish(capitals, ownerUid: 'me')).called(1);
+      expect((await model().publish(1)).code, 'abcdefghij0123456789');
+      verify(() => shared.publish(capitals, ownerUid: 'me', code: any(named: 'code'))).called(1);
+    });
+
+    test('a pack shared offline is queued with its code', () async {
+      when(
+        () => shared.publish(
+          any(),
+          ownerUid: 'me',
+          code: any(named: 'code'),
+        ),
+      ).thenAnswer((_) async => throw TimeoutException('offline'));
+      when(() => store.queueShare(any(), 1)).thenAnswer((_) async {});
+
+      final share = await model().publish(1);
+
+      expect(share.online, isFalse);
+      verify(() => store.queueShare(share.code, 1)).called(1);
     });
 
     test('guests cannot share or import', () async {
@@ -153,7 +172,7 @@ void main() {
         guest.importPack('abcdefghij0123456789'),
         throwsA(isA<FormatException>()),
       );
-      verifyNever(() => shared.publish(any(), ownerUid: any(named: 'ownerUid')));
+      verifyNever(() => shared.publish(any(), ownerUid: any(named: 'ownerUid'), code: any(named: 'code')));
     });
 
     test('importing saves a copy and refreshes the list', () async {

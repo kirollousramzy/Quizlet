@@ -5,6 +5,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:quizlet/data/local/match_history_store.dart';
 import 'package:quizlet/view_models/match_history_view_model.dart';
 import 'package:quizlet/models/match_result.dart';
+import 'package:quizlet/repositories/match_repository.dart';
 
 class MockMatchHistoryStore extends Mock implements MatchHistoryStore {}
 
@@ -41,7 +42,9 @@ void main() {
   });
 
   MatchHistoryViewModel model() {
-    final created = MatchHistoryViewModel(ownerUid: 'me', store: store);
+    final created = MatchHistoryViewModel(ownerUid: 'me',
+      repository: MatchRepository(history: store),
+    );
     addTearDown(created.dispose);
     return created;
   }

@@ -1,15 +1,23 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:provider/provider.dart';
+import 'package:quizlet/data/firebase/challenge_store.dart';
+import 'package:quizlet/data/firebase/firestore_score_store.dart';
 import 'package:quizlet/data/local/accuracy_store.dart';
 import 'package:quizlet/models/game_settings.dart';
 import 'package:quizlet/data/local/match_history_store.dart';
 import 'package:quizlet/data/local/pending_score_store.dart';
+import 'package:quizlet/repositories/challenge_repository.dart';
 import 'package:quizlet/repositories/player_repository.dart';
+import 'package:quizlet/repositories/score_repository.dart';
 import 'package:quizlet/data/local/player_store.dart';
+import 'package:quizlet/view_models/challenge_details_view_model.dart';
 import 'package:quizlet/view_models/profile_view_model.dart';
+import 'package:quizlet/views/screens/challenge_details_screen.dart';
 import 'package:quizlet/views/screens/question_screen.dart';
 import 'package:quizlet/data/local/quiz_database.dart';
 import 'package:quizlet/data/local/trivia_cache.dart';
@@ -76,8 +84,9 @@ Future<void> _playRound(WidgetTester tester, int questions) async {
 Future<void> _startRound(
   WidgetTester tester,
   LocalPlayer owner,
-  GameSettings settings,
-) async {
+  GameSettings settings, {
+  Widget? screen,
+}) async {
   final players = _LocalPlayers();
   when(() => players.open(owner)).thenAnswer((_) async => owner);
   when(
@@ -89,7 +98,7 @@ Future<void> _startRound(
   await tester.pumpWidget(
     ChangeNotifierProvider<ProfileViewModel>.value(
       value: profile,
-      child: MaterialApp(home: QuestionScreen(settings: settings)),
+      child: MaterialApp(home: screen ?? QuestionScreen(settings: settings)),
     ),
   );
 }
@@ -97,6 +106,7 @@ Future<void> _startRound(
 Future<void> _deleteTestData(String uid) async {
   final db = await QuizDatabase.open();
   await db.delete('matches', where: 'owner_uid = ?', whereArgs: [uid]);
+  await db.delete('challenges', where: 'recipient_uid = ?', whereArgs: [uid]);
   await db.delete('players', where: 'uid = ?', whereArgs: [uid]);
 }
 
@@ -165,6 +175,55 @@ void main() {
       expect(await PendingScoreStore().load(uid), isEmpty);
       // Pass-and-play answers are not counted in a player's accuracy.
       expect((await AccuracyStore().load(uid)).isEmpty, isTrue);
+    },
+    timeout: const Timeout(Duration(minutes: 3)),
+  );
+
+  testWidgets(
+    'friend challenge: play it, upload the queued score, then see who won',
+    (tester) async {
+      final uid = 'integration-fc-${DateTime.now().millisecondsSinceEpoch}';
+      final owner = LocalPlayer(uid: uid, isGuest: false);
+      addTearDown(() => _deleteTestData(uid));
+      final db = FakeFirebaseFirestore();
+      final challenge = db.doc('challenges/$uid');
+      await challenge.set({
+        'senderUid': 'friend',
+        'recipientUid': uid,
+        'category': _category,
+        'difficulty': 'Easy',
+        'questions': [for (final q in _cachedQuestions()) q.toSharedJson()],
+        'createdAt': Timestamp.now(),
+      });
+      await challenge.collection('attempts').doc('friend').set({'points': 0});
+      final model = ChallengeDetailsViewModel(
+        id: uid,
+        uid: uid,
+        repository: ChallengeRepository(store: ChallengeStore(db)),
+      );
+      addTearDown(model.dispose);
+
+      await _startRound(
+        tester,
+        owner,
+        _settings,
+        screen: ChallengeDetailsScreen(id: uid, uid: uid, viewModel: model),
+      );
+      await _pumpUntil(tester, find.text('Play challenge'));
+      await tester.pump(const Duration(seconds: 1)); // The button is enabled.
+      await _tapText(tester, find.text('Play challenge'));
+      await _playRound(tester, 5);
+      await _pumpUntil(tester, find.text('Saved to match history'));
+
+      final queued = await PendingScoreStore().load(uid);
+      expect(queued.single.challengeId, uid);
+      await ScoreRepository(
+        cloud: FirestoreScoreStore(db),
+      ).upload(queued.single);
+      expect(await PendingScoreStore().load(uid), isEmpty);
+
+      await tester.pageBack();
+      await _pumpUntil(tester, find.text('You won!'));
     },
     timeout: const Timeout(Duration(minutes: 3)),
   );
