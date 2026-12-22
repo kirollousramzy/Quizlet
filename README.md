@@ -1,6 +1,6 @@
 # Quiz Arena
 
-A competitive Flutter trivia game for CSE 431 / CSE 442 Mobile Programming:
+A Flutter trivia game for CSE 431 / CSE 442 Mobile Programming:
 solo, pass-and-play, friend challenges, custom question packs and leaderboards.
 
 ## Running the app
