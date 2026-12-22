@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/app_spacing.dart';
 import '../../repositories/leaderboard_repository.dart';
 import '../../view_models/leaderboard_view_model.dart';
 
@@ -14,17 +15,17 @@ class LeaderboardCard extends StatelessWidget {
     final theme = Theme.of(context);
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(context.space.lg),
         child: ListenableBuilder(
           listenable: board,
           builder: (context, _) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 12,
+            spacing: context.space.md,
             children: [
               Row(
                 children: [
                   Icon(Icons.leaderboard, color: theme.colorScheme.primary),
-                  const SizedBox(width: 8),
+                  SizedBox(width: context.space.sm),
                   Expanded(
                     child: Text(
                       'Leaderboard',
@@ -108,9 +109,9 @@ class LeaderboardCard extends StatelessWidget {
     return ColoredBox(
       color: mine ? colors.primaryContainer : colors.surfaceContainerLow,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+        padding: EdgeInsets.symmetric(vertical: context.space.sm, horizontal: context.space.sm),
         child: Row(
-          spacing: 10,
+          spacing: context.space.sm,
           children: [
             CircleAvatar(
               radius: 17,

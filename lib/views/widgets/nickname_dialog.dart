@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../view_models/profile_view_model.dart';
+import '../../view_models/score_sync_controller.dart';
 
 Future<void> showNicknameDialog(BuildContext context) {
   final name = context.read<ProfileViewModel>().player?.displayName;
@@ -36,6 +39,8 @@ class _NicknameDialogState extends State<_NicknameDialog> {
     );
     if (!mounted) return;
     if (error == null) {
+      // Without a connection this keeps retrying until the name is uploaded.
+      unawaited(context.read<ScoreSyncController>().sync());
       Navigator.pop(context);
       return;
     }

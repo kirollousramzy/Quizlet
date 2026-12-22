@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:animate_gradient/animate_gradient.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
+import '../../core/app_spacing.dart';
 import '../../view_models/login_view_model.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -96,7 +97,7 @@ class _LoginState extends State<Login> {
   Widget _buildWideLayout(BoxConstraints constraints, bool isDark) {
     return SizedBox.expand(
       child: Padding(
-          padding: const EdgeInsets.all(64.0),
+          padding: EdgeInsets.all(context.space.xxl),
           child: SingleChildScrollView(
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -122,12 +123,12 @@ class _LoginState extends State<Login> {
   Widget _buildNarrowLayout(BoxConstraints constraints, bool isDark) {
     return Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24.0),
+          padding: EdgeInsets.all(context.space.xl),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Image.asset("assets/images/logo.gif", height: 160),
-              const SizedBox(height: 24),
+              SizedBox(height: context.space.xl),
               Card(
                 elevation: 6,
                 color: _cardColor(),
@@ -232,12 +233,12 @@ class _LoginFormState extends State<LoginForm> {
     return ListenableBuilder(
       listenable: _model,
       builder: (context, _) => Padding(
-      padding: const EdgeInsets.all(24.0),
+      padding: EdgeInsets.all(context.space.xl),
       child: Form(
         key: _formKey,
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          spacing: 16,
+          spacing: context.space.lg,
           children: [
             Text(
               _model.title,

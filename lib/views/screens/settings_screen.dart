@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/app_spacing.dart';
 import '../../view_models/app_settings.dart';
 import '../../services/quiz_notifications.dart';
 
@@ -36,7 +37,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   ) => _save(() async {
     final notifications = QuizNotifications.instance;
     if (value && !await notifications.requestPermission()) {
-      if (mounted) _message('Allow Quizlet notifications in Android settings.');
+      if (mounted) _message('Allow Quiz Arena notifications in Android settings.');
       return;
     }
     await settings.setNotification(kind, value);
@@ -54,10 +55,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 640),
             child: ListView(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.all(context.space.lg),
               children: [
                 Text('Appearance', style: titleStyle),
-                const SizedBox(height: 8),
+                SizedBox(height: context.space.sm),
                 DropdownButtonFormField<ThemeMode>(
                   initialValue: settings.theme,
                   decoration: const InputDecoration(labelText: 'Theme'),
@@ -83,9 +84,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           }
                         },
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: context.space.xl),
                 Text('Notifications', style: titleStyle),
-                const SizedBox(height: 8),
+                SizedBox(height: context.space.sm),
                 if (QuizNotifications.supported)
                   for (final kind in NotificationKind.values)
                     SwitchListTile(

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/app_spacing.dart';
 import 'challenge_details_screen.dart';
 import '../../data/firebase/challenge_store.dart';
 import '../../view_models/challenges_view_model.dart';
+import '../widgets/voice_command_button.dart';
 import 'game_setup_screen.dart';
 
 class ChallengesScreen extends StatefulWidget {
@@ -93,7 +95,21 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Friend challenges')),
+      appBar: AppBar(
+        title: const Text('Friend challenges'),
+        actions: [
+          VoiceCommandButton(
+            commands: const {
+              'new': ['new challenge', 'new', 'challenge'],
+              'received': ['received'],
+              'sent': ['sent'],
+            },
+            onCommand: (action) => action == 'new'
+                ? _newChallenge()
+                : _model.selectSent(action == 'sent'),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -120,11 +136,11 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
     final sent = _model.showSent;
     final challenges = _model.visible(snapshot.data ?? const []);
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(context.space.lg),
       children: [
         Wrap(
-          spacing: 8,
-          runSpacing: 8,
+          spacing: context.space.sm,
+          runSpacing: context.space.sm,
           children: [
             FilledButton.icon(
               onPressed: busy ? null : _newChallenge,
@@ -138,9 +154,9 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: context.space.md),
         const Text('To challenge someone, ask them for their friend code.'),
-        const SizedBox(height: 16),
+        SizedBox(height: context.space.lg),
         SegmentedButton<bool>(
           segments: const [
             ButtonSegment(value: false, label: Text('Received')),
@@ -149,7 +165,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
           selected: {sent},
           onSelectionChanged: (value) => _model.selectSent(value.first),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: context.space.lg),
         if (busy) const LinearProgressIndicator(),
         if (snapshot.hasError) ...[
           const Text('Could not load challenges.'),

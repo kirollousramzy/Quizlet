@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/app_spacing.dart';
 import '../../view_models/challenge_details_view_model.dart';
 import '../../data/firebase/challenge_store.dart';
 import 'question_screen.dart';
@@ -70,7 +71,7 @@ class _ChallengeDetailsScreenState extends State<ChallengeDetailsScreen> {
                       : const Text('Challenge unavailable.');
                 }
                 return ListView(
-                  padding: const EdgeInsets.all(16),
+                  padding: EdgeInsets.all(context.space.lg),
                   children: [
                     ListTile(
                       contentPadding: EdgeInsets.zero,
@@ -120,10 +121,10 @@ class _ChallengeDetailsScreenState extends State<ChallengeDetailsScreen> {
     final (:yours, :theirs) = _model.scoresFor(challenge, scores);
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(context.space.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 12,
+          spacing: context.space.md,
           children: [
             Text('Your score: ${yours ?? 'Waiting'}'),
             Text('Friend’s score: ${theirs ?? 'Waiting'}'),

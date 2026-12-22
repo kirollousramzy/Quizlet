@@ -59,8 +59,27 @@ class GameSetupViewModel extends ChangeNotifier {
   void selectCategory(int id) => _set(() => categoryId = id);
   void selectDifficulty(String value) => _set(() => difficulty = value);
   void selectQuestionCount(int value) => _set(() => questionCount = value);
-  void selectPlayerCount(int value) => _set(() => playerCount = value);
-  void selectPassAndPlay(bool value) => _set(() => passAndPlay = value);
+  void selectPlayerCount(int value) => _set(() {
+    playerCount = value;
+    _keepTurnsEven();
+  });
+  void selectPassAndPlay(bool value) => _set(() {
+    passAndPlay = value;
+    _keepTurnsEven();
+  });
+
+  /// In pass-and-play every player must get the same number of questions.
+  List<int> get questionChoices => passAndPlay
+      ? questionCounts.where((count) => count % playerCount == 0).toList()
+      : questionCounts;
+
+  void _keepTurnsEven() {
+    if (questionChoices.contains(questionCount)) return;
+    questionCount = questionChoices.firstWhere(
+      (count) => count > questionCount,
+      orElse: () => questionChoices.last,
+    );
+  }
 
   /// Checks one pass-and-play name against all the typed [names].
   /// Names must be filled in and different, ignoring case and spaces.

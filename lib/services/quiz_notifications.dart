@@ -206,7 +206,7 @@ class QuizNotifications {
       const NotificationDetails(
         android: AndroidNotificationDetails(
           'quizlet_updates',
-          'Quizlet updates',
+          'Quiz Arena updates',
           importance: Importance.defaultImportance,
           onlyAlertOnce: true,
         ),

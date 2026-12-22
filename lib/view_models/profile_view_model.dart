@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../data/local/accuracy_store.dart';
+import '../data/local/daily_progress.dart';
 import '../repositories/player_repository.dart';
 import '../data/local/player_store.dart';
 
@@ -15,6 +17,18 @@ class ProfileViewModel extends ChangeNotifier {
   LocalPlayer? _player;
 
   LocalPlayer? get player => _player;
+
+  Future<DailyProgress> loadDaily() => DailyProgressStore().load(_player!.uid);
+
+  Future<AccuracyStats> loadAccuracy(String uid) => AccuracyStore().load(uid);
+
+  /// Uploads a nickname chosen offline, before the queued scores.
+  Future<void> uploadQueuedNickname() async {
+    final account = _player;
+    if (account == null || account.isGuest) return;
+    final claimed = await _repository.uploadQueuedNickname(account.uid);
+    if (!claimed && _player?.uid == account.uid) await setPlayer(account);
+  }
 
   Future<void> setPlayer(LocalPlayer? account) async {
     await _updates?.cancel();
@@ -62,7 +76,7 @@ class ProfileViewModel extends ChangeNotifier {
     if (error != null) return error;
     final name = input.trim();
     try {
-      final claimed = await _repository.reserveNickname(account.uid, name);
+      final claimed = await _repository.saveNickname(account.uid, name);
       if (!claimed) return 'That nickname is taken. Try another.';
       if (_player?.uid == account.uid) {
         _player = account.withNickname(name);

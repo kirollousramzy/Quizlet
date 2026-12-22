@@ -4,7 +4,7 @@
     <!-- Voice answers and commands (speech_to_text). -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <application
-        android:label="Quizlet"
+        android:label="Quiz Arena"
         android:allowBackup="false"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/app_spacing.dart';
 import '../../view_models/match_history_view_model.dart';
 import '../../models/match_result.dart';
 import 'results_screen.dart';
@@ -85,9 +86,9 @@ class _MatchHistoryScreenState extends State<MatchHistoryScreen> {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 760),
                 child: ListView.separated(
-                  padding: const EdgeInsets.all(16),
+                  padding: EdgeInsets.all(context.space.lg),
                   itemCount: matches.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 8),
+                  separatorBuilder: (_, _) => SizedBox(height: context.space.sm),
                   itemBuilder: (context, index) {
                     final match = matches[index];
                     final date = format.formatShortDate(match.playedAt);

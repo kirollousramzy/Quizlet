@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'dart:convert';
 import 'package:provider/provider.dart';
 
+import 'core/app_spacing.dart';
 import 'view_models/app_settings.dart';
 import 'view_models/profile_view_model.dart';
 import 'data/local/quiz_database.dart';
@@ -37,7 +38,11 @@ void main() async {
       providers: [
         ChangeNotifierProvider.value(value: settings),
         ChangeNotifierProvider(create: (_) => ProfileViewModel()),
-        ChangeNotifierProvider(create: (_) => ScoreSyncController()),
+        ChangeNotifierProvider(
+          create: (context) => ScoreSyncController(
+            uploadProfile: context.read<ProfileViewModel>().uploadQueuedNickname,
+          ),
+        ),
       ],
       child: MyApp(darkTheme: darkTheme, lightTheme: lightTheme),
     ),
@@ -55,8 +60,8 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Quiz Arena',
       debugShowCheckedModeBanner: false,
-      theme: lightTheme,
-      darkTheme: darkTheme,
+      theme: lightTheme.copyWith(extensions: const [AppSpacing()]),
+      darkTheme: darkTheme.copyWith(extensions: const [AppSpacing()]),
       themeMode: context.select((AppSettings settings) => settings.theme),
       home: const LoadingScreen(),
     );
