@@ -2,7 +2,7 @@
 
 Generated from the test files. Run them all with `scripts/run_all_tests.sh` (Linux/macOS) or `scripts\run_all_tests.cmd` (Windows); see `scripts/README.md`.
 
-377 test cases are listed (some run once per input, so `flutter test` reports more). Fill in the Result column from the auto-test logs for the scoreboard in the project document.
+392 test cases are listed (some run once per input, so `flutter test` reports more). Fill in the Result column from the auto-test logs for the scoreboard in the project document.
 
 ## Unit: `test/unit/api/trivia_api_test.dart`
 
@@ -590,3 +590,43 @@ Generated from the test files. Run them all with `scripts/run_all_tests.sh` (Lin
 |---|---|---|---|
 | 376 | - | solo game: answer all questions, then the result is saved in history and queued for the leaderboard | |
 | 377 | - | pass-and-play game: saved in history but not queued for the leaderboard | |
+
+## Unit: `test/unit/view_models/score_sync_controller_test.dart`
+
+| # | Group | Test case | Result |
+|---|---|---|---|
+| 378 | - | uploads the queued scores and empties the queue | |
+| 379 | - | keeps a score that failed and uploads it on the retry | |
+| 380 | - | a failed nickname upload does not block the scores | |
+
+## Unit: `test/unit/repositories/player_repository_test.dart` (nickname chosen offline)
+
+| # | Group | Test case | Result |
+|---|---|---|---|
+| 381 | - | is queued when there is no connection | |
+| 382 | - | is uploaded and leaves the queue | |
+| 383 | - | is dropped if another player took it meanwhile | |
+
+## Unit: other view-model additions
+
+| # | Group | Test case | Result |
+|---|---|---|---|
+| 384 | - | a queued nickname that was taken reloads the online one | |
+| 385 | - | pass-and-play gives every player the same number of turns | |
+
+## Widget: `test/widget/player_screens_test.dart`
+
+| # | Group | Test case | Result |
+|---|---|---|---|
+| 386 | - | Profile shows the player, streak and voice button | |
+| 387 | - | Settings shows the saved theme and the notifications | |
+| 388 | - | Daily challenge last played (yesterday / today) | |
+| 389 | - | Match history lists the saved rounds | |
+| 390 | - | Challenge details compare both scores | |
+
+## Integration: `integration_test/offline_data_test.dart`
+
+| # | Group | Test case | Result |
+|---|---|---|---|
+| 391 | - | offline questions repeat only after the whole category | |
+| 392 | - | a nickname chosen offline stays queued on the phone | |

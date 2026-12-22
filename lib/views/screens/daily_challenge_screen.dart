@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../core/app_spacing.dart';
 import '../../view_models/daily_challenge_view_model.dart';
 import '../../data/local/daily_progress.dart';
+import '../widgets/voice_command_button.dart';
 import 'question_screen.dart';
 
 class DailyChallengeScreen extends StatefulWidget {
@@ -27,6 +29,10 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
     super.dispose();
   }
 
+  Future<void> _playByVoice() async {
+    if (!_model.playedToday(await _model.progress) && mounted) _play();
+  }
+
   void _play() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -43,7 +49,17 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Daily challenge')),
+      appBar: AppBar(
+        title: const Text('Daily challenge'),
+        actions: [
+          VoiceCommandButton(
+            commands: const {
+              'play': ['play', 'start', 'go'],
+            },
+            onCommand: (_) => _playByVoice(),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -51,15 +67,15 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
             child: ListenableBuilder(
               listenable: _model,
               builder: (context, _) => ListView(
-                padding: const EdgeInsets.all(16),
+                padding: EdgeInsets.all(context.space.lg),
                 children: [
                   Text(
                     _model.category.value,
                     style: Theme.of(context).textTheme.headlineSmall,
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: context.space.sm),
                   const Text('${DailyChallengeViewModel.questionCount} questions'),
-                  const SizedBox(height: 16),
+                  SizedBox(height: context.space.lg),
                   FutureBuilder<DailyProgress>(
                     future: _model.progress,
                     builder: (context, snapshot) {

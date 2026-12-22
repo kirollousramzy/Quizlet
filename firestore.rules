@@ -17,10 +17,11 @@ service cloud.firestore {
         data.completedAt <= request.time + duration.value(5, 'm');
     }
 
+    // 2675 is the best possible round: 50 fast answers with the full streak.
     function validWeeklyScore(data) {
       return data.keys().hasAll(['matchId', 'points', 'completedAt', 'week']) &&
         data.keys().hasOnly(['matchId', 'points', 'completedAt', 'week']) &&
-        validScore(data) && data.points <= 1500 &&
+        validScore(data) && data.points <= 2675 &&
         data.week is string && data.week.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
     }
 

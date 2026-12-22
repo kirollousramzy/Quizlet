@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/app_spacing.dart';
 import '../../models/match_result.dart';
 import '../../data/local/player_store.dart';
 import '../../view_models/results_view_model.dart';
@@ -76,7 +77,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
         final saveRequest = _model.saveRequest;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 8,
+          spacing: context.space.sm,
           children: [
             _ScoreCard(model: _model),
             if (saveRequest != null)
@@ -89,7 +90,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
                   if (snapshot.hasError) {
                     return Wrap(
                       crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 8,
+                      spacing: context.space.sm,
                       children: [
                         const Text('Could not save this match.'),
                         TextButton(
@@ -131,7 +132,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.all(context.space.lg),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 900),
@@ -140,7 +141,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
                   if (constraints.maxWidth >= 680) {
                     return Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 16,
+                      spacing: context.space.lg,
                       children: [
                         SizedBox(width: 260, child: score),
                         Expanded(child: review),
@@ -150,7 +151,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
 
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 20,
+                    spacing: context.space.lg,
                     children: [score, review],
                   );
                 },
@@ -182,13 +183,13 @@ class _ScoreCard extends StatelessWidget {
       margin: EdgeInsets.zero,
       color: colors.primaryContainer,
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: EdgeInsets.all(context.space.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 12,
+          spacing: context.space.md,
           children: [
             Row(
-              spacing: 12,
+              spacing: context.space.md,
               children: [
                 CircleAvatar(
                   backgroundColor: colors.primary,
@@ -223,7 +224,7 @@ class _ScoreCard extends StatelessWidget {
             else
               for (final player in result.players)
                 Row(
-                  spacing: 8,
+                  spacing: context.space.sm,
                   children: [
                     Expanded(
                       child: Text(
@@ -248,8 +249,8 @@ class _ScoreCard extends StatelessWidget {
                   '$correct of ${result.answers.length} answers correct',
             ),
             Wrap(
-              spacing: 16,
-              runSpacing: 4,
+              spacing: context.space.lg,
+              runSpacing: context.space.xs,
               children: [
                 Text(
                   '$correct of ${result.answers.length} correct',
@@ -277,7 +278,7 @@ class _AnswerReview extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 12,
+      spacing: context.space.md,
       children: [
         Text('Answer review', style: Theme.of(context).textTheme.titleLarge),
         for (var index = 0; index < result.answers.length; index++)
@@ -335,15 +336,15 @@ class _ReviewCard extends StatelessWidget {
       margin: EdgeInsets.zero,
       color: colors.surfaceContainerLow,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(context.space.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 8,
+          spacing: context.space.sm,
           children: [
             Wrap(
               crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 12,
-              runSpacing: 4,
+              spacing: context.space.md,
+              runSpacing: context.space.xs,
               children: [
                 Chip(
                   backgroundColor: background,

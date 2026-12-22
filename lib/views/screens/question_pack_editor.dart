@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/app_spacing.dart';
 import '../../view_models/question_pack_editor_view_model.dart';
 import '../../data/local/question_pack_store.dart';
 import '../../models/trivia_question.dart';
@@ -82,7 +83,7 @@ class _QuestionPackEditorState extends State<QuestionPackEditor> {
     return Form(
               key: _form,
               child: ListView(
-                padding: const EdgeInsets.all(16),
+                padding: EdgeInsets.all(context.space.lg),
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 children: [
@@ -93,12 +94,12 @@ class _QuestionPackEditorState extends State<QuestionPackEditor> {
                     decoration: const InputDecoration(labelText: 'Pack title'),
                     validator: QuestionPackEditorViewModel.validateTitle,
                   ),
-                  const SizedBox(height: 20),
+                  SizedBox(height: context.space.lg),
                   Text(
                     _model.countLabel,
                     style: theme.textTheme.titleMedium,
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: context.space.sm),
                   for (var i = 0; i < questions.length; i++)
                     Card(
                       child: ListTile(
@@ -125,7 +126,7 @@ class _QuestionPackEditorState extends State<QuestionPackEditor> {
                   ),
                   if (_model.error case final String message)
                     Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      padding: EdgeInsets.symmetric(vertical: context.space.sm),
                       child: Text(
                         message,
                         style: theme.textTheme.bodyMedium?.copyWith(
@@ -133,7 +134,7 @@ class _QuestionPackEditorState extends State<QuestionPackEditor> {
                         ),
                       ),
                     ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: context.space.sm),
                   FilledButton(
                     onPressed: saving ? null : _save,
                     child: Text(saving ? 'Saving…' : 'Save pack'),
@@ -198,7 +199,7 @@ class _PackQuestionDialogState extends State<_PackQuestionDialog> {
         key: _form,
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          spacing: 12,
+          spacing: context.space.md,
           children: [
             TextFormField(
               controller: _text,

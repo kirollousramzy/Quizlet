@@ -25,12 +25,40 @@ class PlayerRepository {
         .snapshots()
         .where((doc) => doc.exists && !doc.metadata.hasPendingWrites)
         .asyncMap((doc) async {
+          // A newer nickname chosen offline wins until it is uploaded.
           final updated = player.withNickname(
-            doc.data()!['nickname'] as String,
+            await _local.queuedNickname(player.uid) ??
+                doc.data()!['nickname'] as String,
           );
           await _local.save(updated);
           return updated;
         });
+  }
+
+  /// Saves the nickname online, or queues it when there is no connection.
+  /// Returns false if another player has it.
+  Future<bool> saveNickname(String uid, String name) async {
+    var queued = false;
+    try {
+      if (!await reserveNickname(uid, name)) return false;
+    } on FirebaseException catch (error) {
+      if (error.code != 'unavailable' && error.code != 'deadline-exceeded') {
+        rethrow;
+      }
+      queued = true;
+    }
+    await _local.setNickname(uid, name, queued: queued);
+    return true;
+  }
+
+  /// Uploads a queued nickname. Returns false if it was taken meanwhile; the
+  /// player then gets the last online name back.
+  Future<bool> uploadQueuedNickname(String uid) async {
+    final name = await _local.queuedNickname(uid);
+    if (name == null) return true;
+    final claimed = await reserveNickname(uid, name);
+    await _local.setNickname(uid, claimed ? name : null);
+    return claimed;
   }
 
   // Claim the new name and release the old one together, even on two devices.

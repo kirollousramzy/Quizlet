@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/app_spacing.dart';
 import '../../models/game_settings.dart';
 import 'question_pack_editor.dart';
 import '../../view_models/question_packs_view_model.dart';
+import '../widgets/voice_command_button.dart';
 import 'question_screen.dart';
 import '../../data/firebase/shared_question_pack_store.dart';
 
@@ -95,7 +97,7 @@ class _QuestionPacksScreenState extends State<QuestionPacksScreen> {
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 12,
+            spacing: context.space.md,
             children: [
               const Text('A signed-in player can import a copy with this code.'),
               SelectableText(code),
@@ -177,7 +179,18 @@ class _QuestionPacksScreenState extends State<QuestionPacksScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Question packs')),
+      appBar: AppBar(
+        title: const Text('Question packs'),
+        actions: [
+          VoiceCommandButton(
+            commands: const {
+              'new': ['new pack', 'new', 'create'],
+              'import': ['import pack', 'import'],
+            },
+            onCommand: (action) => action == 'new' ? _edit() : _import(),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -202,11 +215,11 @@ class _QuestionPacksScreenState extends State<QuestionPacksScreen> {
     final busy = _model.busy;
     final packs = snapshot.data;
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(context.space.lg),
       children: [
         Wrap(
-          spacing: 12,
-          runSpacing: 8,
+          spacing: context.space.md,
+          runSpacing: context.space.sm,
           children: [
             FilledButton.icon(
               onPressed: busy ? null : () => _edit(),
@@ -220,7 +233,7 @@ class _QuestionPacksScreenState extends State<QuestionPacksScreen> {
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: context.space.lg),
         if (busy) const LinearProgressIndicator(),
         if (snapshot.hasError) ...[
           const Text('Could not load your packs.'),
@@ -241,7 +254,7 @@ class _QuestionPacksScreenState extends State<QuestionPacksScreen> {
                     subtitle: Text('${pack.questionCount} questions'),
                   ),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(8, 0, 8, 4),
+                    padding: EdgeInsets.fromLTRB(context.space.sm, 0, context.space.sm, context.space.xs),
                     child: Wrap(
                       children: [
                         TextButton(

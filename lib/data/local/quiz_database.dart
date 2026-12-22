@@ -68,7 +68,7 @@ class QuizDatabase {
     return openDatabase(
       filename,
       password: password,
-      version: 6,
+      version: 7,
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
         await db.execute('PRAGMA temp_store = MEMORY');
@@ -119,6 +119,7 @@ class QuizDatabase {
         await _createPlayersAndPacks(db);
         await _addScoreOwnership(db);
         await _addMatchOwnership(db);
+        await _addQueuedNickname(db);
       },
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) await _createQuestionCache(db);
@@ -126,6 +127,7 @@ class QuizDatabase {
         if (oldVersion < 4) await _createPlayersAndPacks(db);
         if (oldVersion < 5) await _addScoreOwnership(db);
         if (oldVersion < 6) await _addMatchOwnership(db);
+        if (oldVersion < 7) await _addQueuedNickname(db);
       },
     );
   }
@@ -207,6 +209,10 @@ class QuizDatabase {
       'CREATE INDEX pending_scores_owner ON pending_scores (owner_uid)',
     );
   }
+
+  /// A nickname chosen offline waits here until it can be uploaded.
+  static Future<void> _addQueuedNickname(Database db) =>
+      db.execute('ALTER TABLE players ADD COLUMN queued_nickname TEXT');
 
   static Future<void> _addMatchOwnership(Database db) async {
     await db.execute(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/app_spacing.dart';
 import 'challenge_details_screen.dart';
 import 'challenges_screen.dart';
 import 'daily_challenge_screen.dart';
@@ -24,7 +25,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
-  static const _cardGap = 12.0;
+  double get _cardGap => context.space.md;
   late final _model = widget.viewModel ?? HomeViewModel();
 
   @override
@@ -183,7 +184,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.all(context.space.lg),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 880),
@@ -196,7 +197,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 16,
+                    spacing: context.space.lg,
                     children: [
                       if (player != null &&
                           !player.isGuest &&
@@ -282,8 +283,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                               leading: const Icon(Icons.sync),
                               title: Text(
                                 sync.isSyncing
-                                    ? 'Syncing scores…'
-                                    : 'Scores waiting to sync',
+                                    ? 'Syncing changes…'
+                                    : 'Changes waiting to sync',
                               ),
                               trailing: sync.isSyncing
                                   ? null
@@ -330,15 +331,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(18),
+          padding: EdgeInsets.all(context.space.lg),
           child: Row(
-            spacing: 16,
+            spacing: context.space.lg,
             children: [
               Icon(icon, color: foreground, size: 28),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 4,
+                  spacing: context.space.xs,
                   children: [
                     Text(
                       title,

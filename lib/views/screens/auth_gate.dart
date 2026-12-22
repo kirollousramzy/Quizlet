@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/app_spacing.dart';
 import 'home_screen.dart';
 import 'login_screen.dart';
 import '../../view_models/profile_view_model.dart';
@@ -46,7 +47,7 @@ class _AuthGateState extends State<AuthGate> {
             body: Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
-                spacing: 12,
+                spacing: context.space.md,
                 children: [
                   Text(SessionViewModel.errorMessage(snapshot.error)),
                   TextButton(

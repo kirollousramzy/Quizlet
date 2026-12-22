@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/app_spacing.dart';
 import 'profile_screen.dart';
 import '../../models/game_settings.dart';
 import '../../view_models/game_setup_view_model.dart';
@@ -128,7 +129,7 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
 
             return SingleChildScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.all(context.space.lg),
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 880),
@@ -141,13 +142,13 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
                           'Choose your round',
                           style: theme.textTheme.headlineSmall,
                         ),
-                        const SizedBox(height: 8),
+                        SizedBox(height: context.space.sm),
                         Text(
                           widget.challengeSetup
                               ? 'Both players will get these questions.'
                               : 'Pick your questions and who’s playing.',
                         ),
-                        const SizedBox(height: 16),
+                        SizedBox(height: context.space.lg),
                         if (widget.challengeSetup)
                           quizOptions
                         else if (wide)
@@ -155,16 +156,16 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Expanded(child: quizOptions),
-                              const SizedBox(width: 16),
+                              SizedBox(width: context.space.lg),
                               Expanded(child: playerOptions),
                             ],
                           )
                         else ...[
                           quizOptions,
-                          const SizedBox(height: 16),
+                          SizedBox(height: context.space.lg),
                           playerOptions,
                         ],
-                        const SizedBox(height: 16),
+                        SizedBox(height: context.space.lg),
                         FilledButton.icon(
                           onPressed: _startQuiz,
                           icon: const Icon(Icons.play_arrow_rounded),
@@ -191,10 +192,10 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
     return Card(
       color: theme.colorScheme.primaryContainer,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(context.space.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12,
+          spacing: context.space.md,
           children: [
             Text(
               'Questions',
@@ -214,7 +215,7 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
             else if (_model.categoryLoadFailed || _model.savedCategories)
               Wrap(
                 crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 8,
+                spacing: context.space.sm,
                 children: [
                   Text(
                     _model.savedCategories
@@ -236,7 +237,7 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
             _dropdown(
               'Question count',
               _model.questionCount,
-              GameSetupViewModel.questionCounts,
+              _model.questionChoices,
               _model.selectQuestionCount,
             ),
           ],
@@ -249,10 +250,10 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
     return Card(
       color: theme.colorScheme.secondaryContainer,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(context.space.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12,
+          spacing: context.space.md,
           children: [
             Text(
               'Players',

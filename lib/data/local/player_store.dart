@@ -40,6 +40,25 @@ class PlayerStore {
     });
   }
 
+  /// The nickname chosen offline that is not uploaded yet.
+  Future<String?> queuedNickname(String uid) async {
+    final db = await QuizDatabase.open();
+    final rows = await db.query('players', where: 'uid = ?', whereArgs: [uid]);
+    return rows.firstOrNull?['queued_nickname'] as String?;
+  }
+
+  /// Saves [name] and queues it for upload, or empties the queue if it is
+  /// not [queued].
+  Future<void> setNickname(String uid, String? name, {bool queued = false}) async {
+    final db = await QuizDatabase.open();
+    await db.update(
+      'players',
+      {'display_name': name, 'queued_nickname': queued ? name : null},
+      where: 'uid = ?',
+      whereArgs: [uid],
+    );
+  }
+
   Future<LocalPlayer?> load(String uid) async {
     final db = await QuizDatabase.open();
     final rows = await db.query('players', where: 'uid = ?', whereArgs: [uid]);

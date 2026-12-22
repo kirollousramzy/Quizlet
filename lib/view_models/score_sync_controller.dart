@@ -7,11 +7,20 @@ import '../data/firebase/firestore_score_store.dart';
 import '../data/local/pending_score_store.dart';
 
 class ScoreSyncController extends ChangeNotifier with WidgetsBindingObserver {
-  ScoreSyncController() {
+  /// [uploadProfile] uploads other offline changes first. [queue] and [cloud]
+  /// can be replaced in tests.
+  ScoreSyncController({
+    this.uploadProfile,
+    PendingScoreStore? queue,
+    FirestoreScoreStore? cloud,
+  }) : _queue = queue ?? PendingScoreStore(),
+       _injectedCloud = cloud {
     WidgetsBinding.instance.addObserver(this);
   }
 
-  final _queue = PendingScoreStore();
+  final Future<void> Function()? uploadProfile;
+  final PendingScoreStore _queue;
+  final FirestoreScoreStore? _injectedCloud;
   String? _ownerUid;
   Timer? _retry;
   bool _active = true;
@@ -49,11 +58,18 @@ class ScoreSyncController extends ChangeNotifier with WidgetsBindingObserver {
     _requested = false;
     _failed = false;
     try {
+      try {
+        await uploadProfile?.call();
+      } catch (_) {
+        // The scores can still upload; the nickname is tried again later.
+        _failed = true;
+      }
       final scores = await _queue.load(uid);
       if (_disposed || _ownerUid != uid) return;
       _pendingCount = scores.length;
       notifyListeners();
-      final cloud = FirestoreScoreStore(FirebaseFirestore.instance);
+      final cloud =
+          _injectedCloud ?? FirestoreScoreStore(FirebaseFirestore.instance);
       for (final score in scores) {
         if (_disposed || !_active || _ownerUid != uid) break;
         try {

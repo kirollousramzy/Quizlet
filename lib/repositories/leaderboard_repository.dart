@@ -13,10 +13,11 @@ class RankedPlayer {
 
 class LeaderboardRepository {
   /// [db] can be replaced in tests.
-  LeaderboardRepository({FirebaseFirestore? db})
-    : _db = db ?? FirebaseFirestore.instance;
+  LeaderboardRepository({FirebaseFirestore? db}) : _injectedDb = db;
 
-  final FirebaseFirestore _db;
+  final FirebaseFirestore? _injectedDb;
+  // Connects on first use, because guests never load the rankings.
+  late final _db = _injectedDb ?? FirebaseFirestore.instance;
   static const _online = GetOptions(source: Source.server);
   static const limit = 10;
 

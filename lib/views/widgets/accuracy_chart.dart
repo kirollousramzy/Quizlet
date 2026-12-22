@@ -2,17 +2,18 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../../core/app_spacing.dart';
 import '../../data/local/accuracy_store.dart';
 
 /// Profile card with accuracy charts: correct answers per category and the
 /// accuracy of the latest solo matches. Colours come from the theme.
 class AccuracyCard extends StatefulWidget {
-  const AccuracyCard({super.key, required this.ownerUid, this.load});
+  const AccuracyCard({super.key, required this.ownerUid, required this.load});
 
   final String ownerUid;
 
-  /// Loads the statistics. It can be replaced in tests.
-  final Future<AccuracyStats> Function(String ownerUid)? load;
+  /// Loads the statistics from the view-model.
+  final Future<AccuracyStats> Function(String ownerUid) load;
 
   @override
   State<AccuracyCard> createState() => _AccuracyCardState();
@@ -21,8 +22,7 @@ class AccuracyCard extends StatefulWidget {
 class _AccuracyCardState extends State<AccuracyCard> {
   late Future<AccuracyStats> _stats = _load();
 
-  Future<AccuracyStats> _load() =>
-      (widget.load ?? AccuracyStore().load)(widget.ownerUid);
+  Future<AccuracyStats> _load() => widget.load(widget.ownerUid);
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +30,7 @@ class _AccuracyCardState extends State<AccuracyCard> {
     return Card(
       color: theme.colorScheme.surfaceContainerLow,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(context.space.lg),
         child: FutureBuilder<AccuracyStats>(
           future: _stats,
           builder: (context, snapshot) {
@@ -81,7 +81,7 @@ class _AccuracyContent extends StatelessWidget {
     if (stats.isEmpty) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 8,
+        spacing: context.space.sm,
         children: [
           header,
           const Text('Play a solo round to see your accuracy charts.'),
@@ -91,7 +91,7 @@ class _AccuracyContent extends StatelessWidget {
 
     final byCategory = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
+      spacing: context.space.sm,
       children: [
         Text('By category', style: text.labelLarge),
         for (final point in stats.byCategory) _CategoryBar(point: point),
@@ -99,7 +99,7 @@ class _AccuracyContent extends StatelessWidget {
     );
     final trend = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
+      spacing: context.space.sm,
       children: [
         Text('Latest solo matches', style: text.labelLarge),
         SizedBox(
@@ -114,7 +114,7 @@ class _AccuracyContent extends StatelessWidget {
         final wide = constraints.maxWidth >= 600;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 16,
+          spacing: context.space.lg,
           children: [
             header,
             Text(
@@ -125,7 +125,7 @@ class _AccuracyContent extends StatelessWidget {
             if (wide)
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 24,
+                spacing: context.space.xl,
                 children: [
                   Expanded(child: byCategory),
                   Expanded(child: trend),
@@ -158,7 +158,7 @@ class _CategoryBar extends StatelessWidget {
       excludeSemantics: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 4,
+        spacing: context.space.xs,
         children: [
           Row(
             children: [

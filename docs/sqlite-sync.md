@@ -11,6 +11,9 @@ or when another round is saved. Old entries without a UID are kept locally.
   the player's scores. Firestore saves the receipt, adds the points to the
   global total and checks the weekly best in one transaction. If a response
   is lost, the retry finds the receipt and skips the whole update.
+- **Nickname chosen offline.** It is saved in `players.queued_nickname` and
+  uploaded before the queued scores. If another player took it meanwhile, the
+  first claim in Firestore wins and the player gets the last online name back.
 - **Global rank.** Add each registered player's solo and daily scores.
   Guest, sample, pass-and-play and custom pack rounds stay local. Friend
   challenges have their own results. On both boards the rank is one plus
@@ -30,7 +33,7 @@ Firestore rules enforce account ownership, immutable score receipts,
 increasing weekly bests, and challenge membership and attempt ordering.
 Challenge gameplay can pass the challenge ID and its saved question loader
 to the existing question screen. A challenge document must contain
-`senderUid` and `recipientUid`. The friend-challenge UI is a separate feature.
+`senderUid` and `recipientUid`. `ChallengesScreen` and `ChallengeDetailsScreen` are the UI for it.
 
 Use `firebase emulators:start --only auth,firestore` with a demo project to
 exercise the rules locally. A live database requires a region and deployment

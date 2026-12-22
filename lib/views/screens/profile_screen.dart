@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/app_spacing.dart';
 import '../widgets/accuracy_chart.dart';
 import 'challenges_screen.dart';
 import '../../data/local/daily_progress.dart';
+import '../../data/local/player_store.dart';
 import '../widgets/leaderboard_card.dart';
 import '../../view_models/leaderboard_view_model.dart';
 import 'match_history_screen.dart';
 import '../widgets/nickname_dialog.dart';
+import '../widgets/voice_command_button.dart';
 import '../../view_models/profile_view_model.dart';
 import '../../view_models/score_sync_controller.dart';
 import 'settings_screen.dart';
@@ -20,9 +23,7 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  late final _daily = DailyProgressStore().load(
-    context.read<ProfileViewModel>().player!.uid,
-  );
+  late final _daily = context.read<ProfileViewModel>().loadDaily();
 
   late final LeaderboardViewModel _board;
 
@@ -38,6 +39,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.dispose();
   }
 
+  void _open(Widget screen) => Navigator.of(
+    context,
+  ).push(MaterialPageRoute<void>(builder: (_) => screen));
+
+  void _voiceCommand(String action, LocalPlayer player) {
+    switch (action) {
+      case 'history':
+        _open(MatchHistoryScreen(ownerUid: player.uid));
+      case 'challenges' when !player.isGuest:
+        _open(ChallengesScreen(uid: player.uid));
+      case 'settings':
+        _open(const SettingsScreen());
+      case 'weekly' || 'global':
+        _board.select(action == 'weekly');
+    }
+  }
+
   final List<String> _weekDays = const ["M", "T", "W", "T", "F", "S", "S"];
 
   @override
@@ -51,19 +69,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
       appBar: AppBar(
         title: const Text("Profile Info"),
         actions: [
+          VoiceCommandButton(
+            commands: const {
+              'history': ['history', 'match history'],
+              'challenges': ['challenges', 'friend challenges'],
+              'settings': ['settings'],
+              'weekly': ['weekly', 'this week'],
+              'global': ['global', 'leaderboard'],
+            },
+            onCommand: (action) => _voiceCommand(action, player),
+          ),
           IconButton(
             icon: const Icon(Icons.settings),
             tooltip: 'Settings',
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
-              );
-            },
-          )
+            onPressed: () => _open(const SettingsScreen()),
+          ),
         ],
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
+        padding: EdgeInsets.all(context.space.lg),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 800),
@@ -78,7 +102,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   email: player.email,
                   canEdit: !player.isGuest,
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: context.space.lg),
 
                 // Stats Summary (World Ranking, Points, Streak)
                 FutureBuilder(
@@ -92,11 +116,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: context.space.lg),
 
                 // Accuracy charts from the saved solo matches.
-                AccuracyCard(ownerUid: player.uid),
-                const SizedBox(height: 16),
+                AccuracyCard(
+                  ownerUid: player.uid,
+                  load: context.read<ProfileViewModel>().loadAccuracy,
+                ),
+                SizedBox(height: context.space.lg),
 
                 Card(
                   color: colorScheme.surfaceContainerLow,
@@ -104,16 +131,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     leading: const Icon(Icons.history),
                     title: const Text('Match history'),
                     trailing: const Icon(Icons.chevron_right),
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => MatchHistoryScreen(ownerUid: player.uid),
-                        ),
-                      );
-                    },
+                    onTap: () => _open(MatchHistoryScreen(ownerUid: player.uid)),
                   ),
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: context.space.lg),
 
                 if (!player.isGuest)
                   Card(
@@ -122,11 +143,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       leading: const Icon(Icons.flag_outlined),
                       title: const Text('Friend challenges'),
                       trailing: const Icon(Icons.chevron_right),
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => ChallengesScreen(uid: player.uid),
-                        ),
-                      ),
+                      onTap: () => _open(ChallengesScreen(uid: player.uid)),
                     ),
                   ),
                 FutureBuilder(
@@ -137,7 +154,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     snapshot.data ?? const DailyProgress(null, 0),
                   ),
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: context.space.lg),
 
                 LeaderboardCard(board: _board, nickname: player.displayName),
               ],
@@ -160,7 +177,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       color: colorScheme.primaryContainer,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Padding(
-        padding: const EdgeInsets.all(20.0),
+        padding: EdgeInsets.all(context.space.lg),
         child: Row(
           children: [
             CircleAvatar(
@@ -172,7 +189,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 color: colorScheme.onPrimary,
               ),
             ),
-            const SizedBox(width: 16),
+            SizedBox(width: context.space.lg),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -185,7 +202,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ),
                   if (email != null) ...[
-                    const SizedBox(height: 4),
+                    SizedBox(height: context.space.xs),
                     Text(
                       email,
                       style: theme.textTheme.bodyMedium?.copyWith(
@@ -229,7 +246,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             value: rank == null ? '—' : '#${format.formatDecimal(rank)}',
           ),
         ),
-        const SizedBox(width: 12),
+        SizedBox(width: context.space.md),
         Expanded(
           child: _buildStatCard(
             theme,
@@ -240,7 +257,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             value: total == null ? '—' : format.formatDecimal(total),
           ),
         ),
-        const SizedBox(width: 12),
+        SizedBox(width: context.space.md),
         Expanded(
           child: _buildStatCard(
             theme,
@@ -267,11 +284,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
       elevation: 1,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 12.0),
+        padding: EdgeInsets.symmetric(vertical: context.space.lg, horizontal: context.space.md),
         child: Column(
           children: [
             Icon(icon, color: iconColor, size: 28),
-            const SizedBox(height: 8),
+            SizedBox(height: context.space.sm),
             Text(
               value,
               textAlign: TextAlign.center,
@@ -279,7 +296,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 fontWeight: FontWeight.bold,
               ),
             ),
-            const SizedBox(height: 2),
+            SizedBox(height: context.space.xs),
             Text(
               label,
               textAlign: TextAlign.center,
@@ -310,7 +327,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       elevation: 1,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: EdgeInsets.all(context.space.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -320,7 +337,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 Row(
                   children: [
                     Icon(Icons.whatshot, color: colorScheme.tertiary),
-                    const SizedBox(width: 8),
+                    SizedBox(width: context.space.sm),
                     Text(
                       "Quiz Streak",
                       style: theme.textTheme.titleMedium?.copyWith(
@@ -338,7 +355,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: context.space.lg),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: List.generate(7, (index) {
@@ -351,7 +368,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    const SizedBox(height: 6),
+                    SizedBox(height: context.space.sm),
                     Container(
                       width: 38,
                       height: 38,
