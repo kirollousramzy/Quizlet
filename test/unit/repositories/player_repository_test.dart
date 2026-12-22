@@ -1,8 +1,11 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:quizlet/repositories/player_repository.dart';
 import 'package:quizlet/data/local/player_store.dart';
+
+class OfflineFirestore extends Mock implements FirebaseFirestore {}
 
 class MockPlayerStore extends Mock implements PlayerStore {}
 
@@ -20,6 +23,10 @@ void main() {
     local = MockPlayerStore();
     repository = PlayerRepository(local: local, db: db);
     when(() => local.save(any())).thenAnswer((_) async {});
+    when(() => local.queuedNickname('me')).thenAnswer((_) async => null);
+    when(
+      () => local.setNickname(any(), any(), queued: any(named: 'queued')),
+    ).thenAnswer((_) async {});
   });
 
   group('open', () {
@@ -73,6 +80,37 @@ void main() {
 
       expect(await repository.reserveNickname('me', 'Champion'), isTrue);
       expect((await db.doc('players/me').get())['nickname'], 'Champion');
+    });
+  });
+
+  group('nickname chosen offline', () {
+    test('is queued when there is no connection', () async {
+      final offline = OfflineFirestore();
+      when(() => offline.collection(any())).thenThrow(
+        FirebaseException(plugin: 'cloud_firestore', code: 'unavailable'),
+      );
+      final repository = PlayerRepository(local: local, db: offline);
+
+      expect(await repository.saveNickname('me', 'Champion'), isTrue);
+      verify(
+        () => local.setNickname('me', 'Champion', queued: true),
+      ).called(1);
+    });
+
+    test('is uploaded and leaves the queue', () async {
+      when(() => local.queuedNickname('me')).thenAnswer((_) async => 'Queued');
+
+      expect(await repository.uploadQueuedNickname('me'), isTrue);
+      expect((await db.doc('players/me').get())['nickname'], 'Queued');
+      verify(() => local.setNickname('me', 'Queued')).called(1);
+    });
+
+    test('is dropped if another player took it meanwhile', () async {
+      await repository.reserveNickname('other', 'Queued');
+      when(() => local.queuedNickname('me')).thenAnswer((_) async => 'Queued');
+
+      expect(await repository.uploadQueuedNickname('me'), isFalse);
+      verify(() => local.setNickname('me', null)).called(1);
     });
   });
 

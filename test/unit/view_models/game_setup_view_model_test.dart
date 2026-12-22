@@ -101,13 +101,13 @@ void main() {
       model
         ..selectPassAndPlay(true)
         ..selectPlayerCount(3)
-        ..selectQuestionCount(20)
+        ..selectQuestionCount(30)
         ..selectDifficulty('Hard');
 
       final settings = model.buildSettings([' Ana ', 'Bob', 'Cy', 'Dee']);
 
       expect(settings.playerNames, ['Ana', 'Bob', 'Cy']);
-      expect(settings.questionCount, 20);
+      expect(settings.questionCount, 30);
       expect(settings.difficulty, 'Hard');
     });
 
@@ -129,6 +129,22 @@ void main() {
     expect(GameSetupViewModel.questionCounts.first, 5);
     expect(GameSetupViewModel.questionCounts.last, 50);
     expect(GameSetupViewModel.playerCounts, [2, 3, 4]);
+  });
+
+  test('pass-and-play gives every player the same number of turns', () {
+    model
+      ..selectQuestionCount(5)
+      ..selectPassAndPlay(true);
+    expect(model.questionCount, 10);
+
+    model.selectPlayerCount(3);
+    expect(model.questionCount, 15);
+    expect(model.questionChoices, [15, 30, 45]);
+
+    model
+      ..selectQuestionCount(45)
+      ..selectPlayerCount(4);
+    expect(model.questionCount, 40);
   });
 
   test('notifies the screen when a choice changes', () {

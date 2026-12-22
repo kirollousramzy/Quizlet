@@ -95,19 +95,19 @@ void main() {
       await model.setPlayer(guest);
 
       expect(await model.saveNickname('Player'), contains('Sign in'));
-      verifyNever(() => repository.reserveNickname(any(), any()));
+      verifyNever(() => repository.saveNickname(any(), any()));
     });
 
     test('rejects an invalid nickname before contacting the cloud', () async {
       await model.setPlayer(member);
 
       expect(await model.saveNickname('ab'), isNotNull);
-      verifyNever(() => repository.reserveNickname(any(), any()));
+      verifyNever(() => repository.saveNickname(any(), any()));
     });
 
     test('reports a nickname that is already taken', () async {
       when(
-        () => repository.reserveNickname('me', 'Taken'),
+        () => repository.saveNickname('me', 'Taken'),
       ).thenAnswer((_) async => false);
       await model.setPlayer(member);
 
@@ -117,7 +117,7 @@ void main() {
 
     test('saves a free nickname', () async {
       when(
-        () => repository.reserveNickname('me', 'Champion'),
+        () => repository.saveNickname('me', 'Champion'),
       ).thenAnswer((_) async => true);
       await model.setPlayer(member);
 
@@ -127,11 +127,25 @@ void main() {
 
     test('reports a failed save', () async {
       when(
-        () => repository.reserveNickname(any(), any()),
+        () => repository.saveNickname(any(), any()),
       ).thenThrow(Exception('offline'));
       await model.setPlayer(member);
 
       expect(await model.saveNickname('Champion'), contains('Could not save'));
     });
+  });
+
+  test('a queued nickname that was taken reloads the online one', () async {
+    when(
+      () => repository.watchProfile(any()),
+    ).thenAnswer((_) => const Stream.empty());
+    when(
+      () => repository.uploadQueuedNickname('me'),
+    ).thenAnswer((_) async => false);
+    await model.setPlayer(member);
+
+    await model.uploadQueuedNickname();
+
+    verify(() => repository.open(any())).called(2);
   });
 }
