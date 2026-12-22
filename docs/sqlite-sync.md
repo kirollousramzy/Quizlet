@@ -14,6 +14,10 @@ or when another round is saved. Old entries without a UID are kept locally.
 - **Nickname chosen offline.** It is saved in `players.queued_nickname` and
   uploaded before the queued scores. If another player took it meanwhile, the
   first claim in Firestore wins and the player gets the last online name back.
+- **Challenge or pack shared offline.** Challenges are kept in the
+  `challenges` table, so they open without a connection. One sent offline has
+  the status `waiting`; a pack shared offline is in `pending_shares`. Both get
+  their Firestore ID on the phone, so a retried upload cannot create a copy.
 - **Global rank.** Add each registered player's solo and daily scores.
   Guest, sample, pass-and-play and custom pack rounds stay local. Friend
   challenges have their own results. On both boards the rank is one plus

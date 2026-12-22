@@ -2,7 +2,7 @@
 
 Generated from the test files. Run them all with `scripts/run_all_tests.sh` (Linux/macOS) or `scripts\run_all_tests.cmd` (Windows); see `scripts/README.md`.
 
-392 test cases are listed (some run once per input, so `flutter test` reports more). Fill in the Result column from the auto-test logs for the scoreboard in the project document.
+399 test cases are listed (some run once per input, so `flutter test` reports more). Fill in the Result column from the auto-test logs for the scoreboard in the project document.
 
 ## Unit: `test/unit/api/trivia_api_test.dart`
 
@@ -214,7 +214,7 @@ Generated from the test files. Run them all with `scripts/run_all_tests.sh` (Lin
 
 | # | Group | Test case | Result |
 |---|---|---|---|
-| 137 | - | uses the system theme and no notifications on first launch | |
+| 137 | - | uses the system theme and all notifications on first launch | |
 | 138 | - | saves the theme and restores it on the next launch | |
 | 139 | - | saves notification choices | |
 
@@ -630,3 +630,30 @@ Generated from the test files. Run them all with `scripts/run_all_tests.sh` (Lin
 |---|---|---|---|
 | 391 | - | offline questions repeat only after the whole category | |
 | 392 | - | a nickname chosen offline stays queued on the phone | |
+
+## Unit: `test/unit/repositories/challenge_repository_test.dart`
+
+| # | Group | Test case | Result |
+|---|---|---|---|
+| 393 | - | a challenge sent offline is uploaded later with the same id | |
+| 394 | - | an unknown friend code stops the upload | |
+| 395 | - | questions are read from the phone | |
+
+## Unit: offline sharing and notification permission
+
+| # | Group | Test case | Result |
+|---|---|---|---|
+| 396 | - | a pack shared offline is queued with its code | |
+| 397 | - | asks for the permission when notifications are supported | |
+
+## Integration: `integration_test/login_test.dart`
+
+| # | Group | Test case | Result |
+|---|---|---|---|
+| 398 | - | login: a wrong password is explained, then sign-in works | |
+
+## Integration: `integration_test/solo_game_test.dart` (friend challenge)
+
+| # | Group | Test case | Result |
+|---|---|---|---|
+| 399 | - | friend challenge: play it, upload the queued score, then see who won | |
