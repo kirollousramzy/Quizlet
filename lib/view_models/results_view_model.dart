@@ -2,16 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-import '../data/local/daily_progress.dart';
-import '../data/local/match_history_store.dart';
+import '../models/local_player.dart';
 import '../models/match_result.dart';
-import '../data/local/player_store.dart';
+import '../repositories/match_repository.dart';
 import 'score_sync_controller.dart';
 
 /// View-model of the results screen: the summary numbers of a round and
 /// saving it to the match history, the daily streak and the score queue.
 class ResultsViewModel extends ChangeNotifier {
-  /// [history] and [daily] can be replaced in tests.
+  /// [repository] can be replaced in tests.
   ResultsViewModel({
     required this.result,
     this.owner,
@@ -21,11 +20,9 @@ class ResultsViewModel extends ChangeNotifier {
     this.dailyDate,
     this.onSaved,
     ScoreSyncController? sync,
-    MatchHistoryStore? history,
-    DailyProgressStore? daily,
+    MatchRepository? repository,
   }) : _sync = sync,
-       _history = history ?? MatchHistoryStore.instance,
-       _injectedDaily = daily {
+       _repository = repository ?? MatchRepository() {
     // Without an owner (for example in a preview) nothing is saved.
     if (owner != null) saveRequest = _save();
   }
@@ -38,9 +35,7 @@ class ResultsViewModel extends ChangeNotifier {
   final DateTime? dailyDate;
   final VoidCallback? onSaved;
   final ScoreSyncController? _sync;
-  final MatchHistoryStore _history;
-  final DailyProgressStore? _injectedDaily;
-  late final DailyProgressStore _daily = _injectedDaily ?? DailyProgressStore();
+  final MatchRepository _repository;
 
   /// The running or finished save, null when the round is not saved.
   Future<void>? saveRequest;
@@ -69,7 +64,7 @@ class ResultsViewModel extends ChangeNotifier {
 
   Future<void> _save() async {
     final player = owner!;
-    await _history.save(
+    await _repository.save(
       result,
       owner: player,
       isPack: isPack,
@@ -78,7 +73,7 @@ class ResultsViewModel extends ChangeNotifier {
     final dailyUid = dailyOwnerUid;
     final date = dailyDate;
     if (dailyUid != null && date != null && !result.isSample) {
-      await _daily.record(dailyUid, date);
+      await _repository.recordDaily(dailyUid, date);
     }
     final sync = _sync;
     if (sync != null && sync.ownerUid == player.uid && !isPack) {

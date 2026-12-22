@@ -1,27 +1,27 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
-import '../data/firebase/challenge_store.dart';
+import '../models/friend_challenge.dart';
 import '../models/game_settings.dart';
-import '../data/api/trivia_api.dart';
+import '../repositories/challenge_repository.dart';
 import '../repositories/trivia_repository.dart';
 
 /// View-model of the friend challenges list: the received and sent
 /// challenges, the friend code and sending a new challenge.
 class ChallengesViewModel extends ChangeNotifier {
-  /// [store] and [trivia] can be replaced in tests.
-  ChallengesViewModel(this.uid, {ChallengeStore? store, TriviaRepository? trivia})
-    : _injectedStore = store,
-      _injectedTrivia = trivia;
+  /// [repository] and [trivia] can be replaced in tests.
+  ChallengesViewModel(
+    this.uid, {
+    ChallengeRepository? repository,
+    TriviaRepository? trivia,
+  }) : _repository = repository ?? ChallengeRepository(),
+       _injectedTrivia = trivia;
 
   final String uid;
-  final ChallengeStore? _injectedStore;
+  final ChallengeRepository _repository;
   final TriviaRepository? _injectedTrivia;
-  late final ChallengeStore _store =
-      _injectedStore ?? ChallengeStore(FirebaseFirestore.instance);
   late final TriviaRepository _trivia = _injectedTrivia ?? TriviaRepository();
 
-  late Stream<List<FriendChallenge>> inbox = _store.watchInbox(uid);
+  late Stream<List<FriendChallenge>> inbox = _repository.watchInbox(uid);
 
   /// True shows the challenges the player sent, false the ones received.
   bool showSent = false;
@@ -48,14 +48,14 @@ class ChallengesViewModel extends ChangeNotifier {
 
   /// Listens to the challenges again after a failed load.
   void retry() {
-    inbox = _store.watchInbox(uid);
+    inbox = _repository.watchInbox(uid);
     _notify();
   }
 
   /// Returns an error message, or null if [code] is a friend's code.
   String? validateFriendCode(String code) {
     if (code == uid) return 'Enter your friend’s code.';
-    if (!ChallengeStore.isFriendCode(code)) return 'Enter a valid friend code.';
+    if (!ChallengeRepository.isFriendCode(code)) return 'Enter a valid friend code.';
     return null;
   }
 
@@ -63,7 +63,7 @@ class ChallengesViewModel extends ChangeNotifier {
   Future<bool> enableFriendCode() async {
     _setBusy(true);
     try {
-      await _store.enableFriendCode(uid);
+      await _repository.enableFriendCode(uid);
       return true;
     } catch (_) {
       return false;
@@ -78,14 +78,16 @@ class ChallengesViewModel extends ChangeNotifier {
     _setBusy(true);
     try {
       final round = await _trivia.loadRound(settings);
-      await _store.send(
+      final sent = await _repository.send(
         senderUid: uid,
         recipientUid: friendUid,
         settings: settings,
         questions: round.questions,
       );
       showSent = true;
-      return 'Challenge sent.';
+      if (sent) return 'Challenge sent.';
+      retry(); // Shows the queued challenge in the list.
+      return 'Saved. It will be sent when you are online.';
     } on TriviaException catch (error) {
       return error.message;
     } on FormatException catch (error) {

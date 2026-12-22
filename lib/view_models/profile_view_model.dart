@@ -2,10 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-import '../data/local/accuracy_store.dart';
-import '../data/local/daily_progress.dart';
+import '../models/accuracy_stats.dart';
+import '../models/daily_progress.dart';
+import '../models/local_player.dart';
+import '../repositories/match_repository.dart';
 import '../repositories/player_repository.dart';
-import '../data/local/player_store.dart';
 
 class ProfileViewModel extends ChangeNotifier {
   /// [repository] can be replaced in tests.
@@ -13,14 +14,15 @@ class ProfileViewModel extends ChangeNotifier {
 
   final PlayerRepository? _injected;
   late final _repository = _injected ?? PlayerRepository();
+  final _matches = MatchRepository();
   StreamSubscription<LocalPlayer>? _updates;
   LocalPlayer? _player;
 
   LocalPlayer? get player => _player;
 
-  Future<DailyProgress> loadDaily() => DailyProgressStore().load(_player!.uid);
+  Future<DailyProgress> loadDaily() => _matches.loadDaily(_player!.uid);
 
-  Future<AccuracyStats> loadAccuracy(String uid) => AccuracyStore().load(uid);
+  Future<AccuracyStats> loadAccuracy(String uid) => _matches.loadAccuracy(uid);
 
   /// Uploads a nickname chosen offline, before the queued scores.
   Future<void> uploadQueuedNickname() async {

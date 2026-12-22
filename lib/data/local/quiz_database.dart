@@ -68,7 +68,7 @@ class QuizDatabase {
     return openDatabase(
       filename,
       password: password,
-      version: 7,
+      version: 8,
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
         await db.execute('PRAGMA temp_store = MEMORY');
@@ -120,6 +120,7 @@ class QuizDatabase {
         await _addScoreOwnership(db);
         await _addMatchOwnership(db);
         await _addQueuedNickname(db);
+        await _createOfflineSharing(db);
       },
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) await _createQuestionCache(db);
@@ -128,6 +129,7 @@ class QuizDatabase {
         if (oldVersion < 5) await _addScoreOwnership(db);
         if (oldVersion < 6) await _addMatchOwnership(db);
         if (oldVersion < 7) await _addQueuedNickname(db);
+        if (oldVersion < 8) await _createOfflineSharing(db);
       },
     );
   }
@@ -213,6 +215,33 @@ class QuizDatabase {
   /// A nickname chosen offline waits here until it can be uploaded.
   static Future<void> _addQueuedNickname(Database db) =>
       db.execute('ALTER TABLE players ADD COLUMN queued_nickname TEXT');
+
+  /// Saved friend challenges, and packs shared offline.
+  static Future<void> _createOfflineSharing(Database db) async {
+    await db.execute('''
+      CREATE TABLE challenges (
+        id TEXT PRIMARY KEY NOT NULL,
+        sender_uid TEXT NOT NULL,
+        recipient_uid TEXT NOT NULL,
+        category TEXT NOT NULL,
+        difficulty TEXT NOT NULL,
+        questions TEXT NOT NULL,
+        created_at INTEGER NOT NULL,
+        status TEXT NOT NULL
+      )
+    ''');
+    await db.execute('CREATE INDEX challenges_sent ON challenges (sender_uid)');
+    await db.execute(
+      'CREATE INDEX challenges_received ON challenges (recipient_uid)',
+    );
+    await db.execute('''
+      CREATE TABLE pending_shares (
+        code TEXT PRIMARY KEY NOT NULL,
+        pack_id INTEGER NOT NULL
+          REFERENCES question_packs(id) ON DELETE CASCADE
+      )
+    ''');
+  }
 
   static Future<void> _addMatchOwnership(Database db) async {
     await db.execute(

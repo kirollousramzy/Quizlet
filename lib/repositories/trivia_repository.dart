@@ -2,14 +2,20 @@ import 'package:flutter/foundation.dart';
 
 import '../models/game_settings.dart';
 import '../data/api/trivia_api.dart';
+import '../data/local/sample_questions.dart';
 import '../data/local/trivia_cache.dart';
 import '../models/trivia_question.dart';
+
+export '../data/api/trivia_api.dart' show TriviaException;
 
 class TriviaRepository {
   /// [api] and [cache] can be replaced in tests.
   TriviaRepository({TriviaApi? api, TriviaCache? cache})
     : _api = api ?? TriviaApi.shared,
       _cache = cache ?? TriviaCache();
+
+  static final basicCategories = TriviaApi.basicCategories;
+  static const samples = sampleQuestions;
 
   final TriviaApi _api;
   final TriviaCache _cache;

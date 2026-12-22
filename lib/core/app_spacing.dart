@@ -12,6 +12,9 @@ class AppSpacing extends ThemeExtension<AppSpacing> {
   double get xl => 24;
   double get xxl => 64;
 
+  /// The corner radius of cards, fields and bars.
+  double get radius => 12;
+
   @override
   AppSpacing copyWith() => this;
 

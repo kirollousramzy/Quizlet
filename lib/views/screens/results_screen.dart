@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/app_spacing.dart';
 import '../../models/match_result.dart';
-import '../../data/local/player_store.dart';
+import '../../models/local_player.dart';
 import '../../view_models/results_view_model.dart';
 import '../../view_models/score_sync_controller.dart';
 import '../widgets/voice_command_button.dart';
@@ -244,7 +244,7 @@ class _ScoreCard extends StatelessWidget {
               value: model.accuracy,
               color: colors.primary,
               backgroundColor: colors.surface,
-              borderRadius: const BorderRadius.all(Radius.circular(8)),
+              borderRadius: BorderRadius.circular(context.space.radius),
               semanticsLabel:
                   '$correct of ${result.answers.length} answers correct',
             ),

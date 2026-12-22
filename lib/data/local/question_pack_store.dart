@@ -2,18 +2,9 @@ import 'dart:convert';
 
 import 'quiz_database.dart';
 import '../../models/trivia_question.dart';
+import '../../models/question_pack.dart';
 
-class QuestionPack {
-  const QuestionPack({
-    required this.id,
-    required this.title,
-    required this.questions,
-  });
-
-  final int id;
-  final String title;
-  final List<TriviaQuestion> questions;
-}
+export '../../models/question_pack.dart';
 
 class QuestionPackStore {
   Future<int> save({
@@ -111,6 +102,30 @@ class QuestionPackStore {
       title: rows.first['title'] as String,
       questions: List.unmodifiable(rows.map(_readQuestion)),
     );
+  }
+
+  /// A pack shared offline waits here until it can be uploaded.
+  Future<void> queueShare(String code, int packId) async {
+    final db = await QuizDatabase.open();
+    await db.insert('pending_shares', {'code': code, 'pack_id': packId});
+  }
+
+  Future<List<({String code, int packId})>> queuedShares(String uid) async {
+    final db = await QuizDatabase.open();
+    final rows = await db.rawQuery(
+      'SELECT s.code, s.pack_id FROM pending_shares AS s '
+      'JOIN question_packs AS p ON p.id = s.pack_id WHERE p.owner_uid = ?',
+      [uid],
+    );
+    return [
+      for (final row in rows)
+        (code: row['code'] as String, packId: row['pack_id'] as int),
+    ];
+  }
+
+  Future<void> removeShare(String code) async {
+    final db = await QuizDatabase.open();
+    await db.delete('pending_shares', where: 'code = ?', whereArgs: [code]);
   }
 
   Map<String, Object> _questionRow(int position, TriviaQuestion question) {

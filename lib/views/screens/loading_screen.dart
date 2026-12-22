@@ -46,7 +46,7 @@ class LoadingScreen extends StatelessWidget {
                       minHeight: 5,
                       color: theme.colorScheme.primary,
                       backgroundColor: theme.colorScheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(4),
+                      borderRadius: BorderRadius.circular(context.space.radius),
                       semanticsLabel: 'Loading Quiz Arena',
                     ),
                   ),

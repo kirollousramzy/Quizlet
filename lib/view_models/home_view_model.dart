@@ -3,7 +3,8 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/widgets.dart';
 
-import '../data/local/daily_progress.dart';
+import '../models/daily_progress.dart';
+import '../repositories/match_repository.dart';
 import '../services/quiz_notifications.dart';
 
 /// Where a tapped notification should take the player.
@@ -12,24 +13,22 @@ typedef NotificationTarget = ({bool daily, String? challengeId});
 /// View-model of the home screen: the daily streak, the notification checks
 /// and which modes the signed-in player can open.
 class HomeViewModel extends ChangeNotifier {
-  /// [auth], [dailyStore] and [notifications] can be replaced in tests.
+  /// [auth], [repository] and [notifications] can be replaced in tests.
   HomeViewModel({
     FirebaseAuth? auth,
-    DailyProgressStore? dailyStore,
+    MatchRepository? repository,
     QuizNotifications? notifications,
     bool? notificationsSupported,
   }) : _injectedAuth = auth,
-       _injectedDaily = dailyStore,
+       _repository = repository ?? MatchRepository(),
        _injectedNotifications = notifications,
        _notificationsSupported = notificationsSupported;
 
   final FirebaseAuth? _injectedAuth;
-  final DailyProgressStore? _injectedDaily;
+  final MatchRepository _repository;
   final QuizNotifications? _injectedNotifications;
   final bool? _notificationsSupported;
   late final FirebaseAuth _auth = _injectedAuth ?? FirebaseAuth.instance;
-  late final DailyProgressStore _daily =
-      _injectedDaily ?? DailyProgressStore();
   late final QuizNotifications notifications =
       _injectedNotifications ?? QuizNotifications.instance;
 
@@ -47,13 +46,20 @@ class HomeViewModel extends ChangeNotifier {
 
   Future<DailyProgress> _loadDaily() async {
     final uid = user?.uid;
-    return uid == null ? const DailyProgress(null, 0) : _daily.load(uid);
+    return uid == null ? const DailyProgress(null, 0) : _repository.loadDaily(uid);
   }
 
   /// Reloads the streak, for example after the daily challenge.
   void refreshDaily() {
     daily = _loadDaily();
     if (!_disposed) notifyListeners();
+  }
+
+  /// Asks for the notification permission. Android only shows the question
+  /// until the player has answered it.
+  void askForNotifications() {
+    if (!(_notificationsSupported ?? QuizNotifications.supported)) return;
+    unawaited(notifications.requestPermission().catchError((_) => false));
   }
 
   /// Checks for new challenges and reminders now and then every minute.

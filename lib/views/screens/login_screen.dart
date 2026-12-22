@@ -107,9 +107,6 @@ class _LoginState extends State<Login> {
                   child: Card(
                     elevation: 6,
                     color: _cardColor(),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(24),
-                    ),
                     child: LoginForm(key: _formKey),
                   ),
                 )
@@ -132,9 +129,6 @@ class _LoginState extends State<Login> {
               Card(
                 elevation: 6,
                 color: _cardColor(),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(24),
-                ),
                 child: LoginForm(key: _formKey),
               ),
             ],
@@ -213,19 +207,19 @@ class _LoginFormState extends State<LoginForm> {
         color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
       ),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(context.space.radius),
         borderSide: BorderSide(color: colorScheme.outline.withValues(alpha: 0.5)),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(context.space.radius),
         borderSide: BorderSide(color: colorScheme.outline.withValues(alpha: 0.5)),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(context.space.radius),
         borderSide: BorderSide(color: colorScheme.primary, width: 2),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(context.space.radius),
         borderSide: BorderSide(color: colorScheme.error),
       ),
     );
@@ -243,7 +237,6 @@ class _LoginFormState extends State<LoginForm> {
             Text(
               _model.title,
               style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold,
                 color: colorScheme.onSurfaceVariant,
               ),
             ),

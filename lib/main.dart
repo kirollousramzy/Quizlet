@@ -9,6 +9,8 @@ import 'core/app_spacing.dart';
 import 'view_models/app_settings.dart';
 import 'view_models/profile_view_model.dart';
 import 'data/local/quiz_database.dart';
+import 'repositories/challenge_repository.dart';
+import 'repositories/question_pack_repository.dart';
 import 'services/quiz_notifications.dart';
 import 'view_models/score_sync_controller.dart';
 
@@ -40,13 +42,22 @@ void main() async {
         ChangeNotifierProvider(create: (_) => ProfileViewModel()),
         ChangeNotifierProvider(
           create: (context) => ScoreSyncController(
-            uploadProfile: context.read<ProfileViewModel>().uploadQueuedNickname,
+            uploadChanges: () => _uploadChanges(context.read<ProfileViewModel>()),
           ),
         ),
       ],
       child: MyApp(darkTheme: darkTheme, lightTheme: lightTheme),
     ),
   );
+}
+
+/// Uploads the offline changes other than scores.
+Future<void> _uploadChanges(ProfileViewModel profile) async {
+  await profile.uploadQueuedNickname();
+  final player = profile.player;
+  if (player == null || player.isGuest) return;
+  await ChallengeRepository().uploadQueued(player.uid);
+  await QuestionPackRepository().uploadQueued(player.uid);
 }
 
 class MyApp extends StatelessWidget {

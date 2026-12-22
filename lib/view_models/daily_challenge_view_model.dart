@@ -1,36 +1,35 @@
 import 'package:flutter/foundation.dart';
 
-import '../data/local/daily_progress.dart';
+import '../models/daily_progress.dart';
 import '../models/game_settings.dart';
-import '../data/api/trivia_api.dart';
+import '../repositories/match_repository.dart';
+import '../repositories/trivia_repository.dart';
 
 /// View-model of the daily challenge: today's category, its settings and
 /// whether the player has already played it today.
 class DailyChallengeViewModel extends ChangeNotifier {
-  /// [store] and [clock] can be replaced in tests.
+  /// [repository] and [clock] can be replaced in tests.
   DailyChallengeViewModel({
     required this.uid,
-    DailyProgressStore? store,
+    MatchRepository? repository,
     DateTime Function()? clock,
-  }) : _injectedStore = store,
+  }) : _repository = repository ?? MatchRepository(),
        _clock = clock ?? DateTime.now;
 
   static const questionCount = 10;
 
   final String uid;
-  final DailyProgressStore? _injectedStore;
+  final MatchRepository _repository;
   final DateTime Function() _clock;
-  late final DailyProgressStore _store =
-      _injectedStore ?? DailyProgressStore();
 
-  late Future<DailyProgress> progress = _store.load(uid);
+  late Future<DailyProgress> progress = _repository.loadDaily(uid);
   bool _disposed = false;
 
   DateTime get now => _clock();
 
   /// Every player gets the same category on the same day.
   static MapEntry<int, String> categoryFor(DateTime day) {
-    final categories = TriviaApi.basicCategories.entries.toList();
+    final categories = TriviaRepository.basicCategories.entries.toList();
     final date = DateTime.utc(day.year, day.month, day.day);
     final index =
         (date.millisecondsSinceEpoch ~/ Duration.millisecondsPerDay) %
@@ -52,7 +51,7 @@ class DailyChallengeViewModel extends ChangeNotifier {
 
   /// Loads the progress again, after an error or a finished round.
   void refresh() {
-    progress = _store.load(uid);
+    progress = _repository.loadDaily(uid);
     if (!_disposed) notifyListeners();
   }
 

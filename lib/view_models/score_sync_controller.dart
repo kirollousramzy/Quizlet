@@ -3,24 +3,20 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/widgets.dart';
 
-import '../data/firebase/firestore_score_store.dart';
-import '../data/local/pending_score_store.dart';
+import '../repositories/score_repository.dart';
 
 class ScoreSyncController extends ChangeNotifier with WidgetsBindingObserver {
-  /// [uploadProfile] uploads other offline changes first. [queue] and [cloud]
+  /// [uploadChanges] uploads the other offline changes first. [repository]
   /// can be replaced in tests.
   ScoreSyncController({
-    this.uploadProfile,
-    PendingScoreStore? queue,
-    FirestoreScoreStore? cloud,
-  }) : _queue = queue ?? PendingScoreStore(),
-       _injectedCloud = cloud {
+    this.uploadChanges,
+    ScoreRepository? repository,
+  }) : _repository = repository ?? ScoreRepository() {
     WidgetsBinding.instance.addObserver(this);
   }
 
-  final Future<void> Function()? uploadProfile;
-  final PendingScoreStore _queue;
-  final FirestoreScoreStore? _injectedCloud;
+  final Future<void> Function()? uploadChanges;
+  final ScoreRepository _repository;
   String? _ownerUid;
   Timer? _retry;
   bool _active = true;
@@ -59,22 +55,19 @@ class ScoreSyncController extends ChangeNotifier with WidgetsBindingObserver {
     _failed = false;
     try {
       try {
-        await uploadProfile?.call();
+        await uploadChanges?.call();
       } catch (_) {
-        // The scores can still upload; the nickname is tried again later.
+        // The scores can still upload; the other changes are tried again later.
         _failed = true;
       }
-      final scores = await _queue.load(uid);
+      final scores = await _repository.pending(uid);
       if (_disposed || _ownerUid != uid) return;
       _pendingCount = scores.length;
       notifyListeners();
-      final cloud =
-          _injectedCloud ?? FirestoreScoreStore(FirebaseFirestore.instance);
       for (final score in scores) {
         if (_disposed || !_active || _ownerUid != uid) break;
         try {
-          await cloud.upload(score).timeout(const Duration(seconds: 15));
-          await _queue.remove(score);
+          await _repository.upload(score);
           if (_ownerUid == uid) _pendingCount--;
         } on TimeoutException {
           if (_ownerUid == uid) _failed = true;

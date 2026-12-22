@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/app_spacing.dart';
+import '../widgets/two_pane.dart';
 import '../../view_models/app_settings.dart';
 import '../../services/quiz_notifications.dart';
 
@@ -53,10 +54,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 640),
+            constraints: const BoxConstraints(maxWidth: 880),
             child: ListView(
               padding: EdgeInsets.all(context.space.lg),
               children: [
+                TwoPane(first: [
                 Text('Appearance', style: titleStyle),
                 SizedBox(height: context.space.sm),
                 DropdownButtonFormField<ThemeMode>(
@@ -84,7 +86,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           }
                         },
                 ),
-                SizedBox(height: context.space.xl),
+                ], second: [
                 Text('Notifications', style: titleStyle),
                 SizedBox(height: context.space.sm),
                 if (QuizNotifications.supported)
@@ -100,6 +102,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     )
                 else
                   const Text('Notifications are available on Android.'),
+                ]),
               ],
             ),
           ),

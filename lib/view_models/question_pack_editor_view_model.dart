@@ -1,17 +1,18 @@
 import 'package:flutter/foundation.dart';
 
-import '../data/local/question_pack_store.dart';
+import '../models/question_pack.dart';
 import '../models/trivia_question.dart';
+import '../repositories/question_pack_repository.dart';
 
 /// View-model of the pack editor: the pack's questions while they are
 /// edited, and saving the pack with the custom pack rules.
 class QuestionPackEditorViewModel extends ChangeNotifier {
-  /// [store] can be replaced in tests.
+  /// [repository] can be replaced in tests.
   QuestionPackEditorViewModel({
     required this.ownerUid,
     this.pack,
-    QuestionPackStore? store,
-  }) : _store = store ?? QuestionPackStore(),
+    QuestionPackRepository? repository,
+  }) : _repository = repository ?? QuestionPackRepository(),
        questions = [...?pack?.questions];
 
   static const minQuestions = 5;
@@ -21,7 +22,7 @@ class QuestionPackEditorViewModel extends ChangeNotifier {
 
   /// The pack being edited, or null for a new pack.
   final QuestionPack? pack;
-  final QuestionPackStore _store;
+  final QuestionPackRepository _repository;
   final List<TriviaQuestion> questions;
 
   bool saving = false;
@@ -66,7 +67,7 @@ class QuestionPackEditorViewModel extends ChangeNotifier {
     error = null;
     _notify();
     try {
-      await _store.save(
+      await _repository.save(
         ownerUid: ownerUid,
         title: title,
         questions: questions,

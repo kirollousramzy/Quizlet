@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/app_spacing.dart';
 import '../../view_models/challenge_details_view_model.dart';
-import '../../data/firebase/challenge_store.dart';
+import '../../models/friend_challenge.dart';
 import 'question_screen.dart';
 
 class ChallengeDetailsScreen extends StatefulWidget {

@@ -84,11 +84,17 @@ class _MatchHistoryScreenState extends State<MatchHistoryScreen> {
 
             return Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 760),
-                child: ListView.separated(
+                constraints: const BoxConstraints(maxWidth: 880),
+                child: GridView.builder(
                   padding: EdgeInsets.all(context.space.lg),
                   itemCount: matches.length,
-                  separatorBuilder: (_, _) => SizedBox(height: context.space.sm),
+                  // One column on a phone, two on a tablet or in landscape.
+                  gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                    maxCrossAxisExtent: 480,
+                    mainAxisExtent: MediaQuery.textScalerOf(context).scale(80),
+                    crossAxisSpacing: context.space.sm,
+                    mainAxisSpacing: context.space.sm,
+                  ),
                   itemBuilder: (context, index) {
                     final match = matches[index];
                     final date = format.formatShortDate(match.playedAt);
@@ -101,7 +107,11 @@ class _MatchHistoryScreenState extends State<MatchHistoryScreen> {
                       color: colors.surfaceContainerLow,
                       child: ListTile(
                         leading: const Icon(Icons.history),
-                        title: Text(MatchHistoryViewModel.titleOf(match)),
+                        title: Text(
+                          MatchHistoryViewModel.titleOf(match),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                         subtitle: Text('$date · $time · $players'),
                         trailing: _model.openingId == match.id
                             ? const SizedBox.square(

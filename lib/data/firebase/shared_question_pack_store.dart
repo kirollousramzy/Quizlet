@@ -13,7 +13,14 @@ class SharedQuestionPackStore {
   static bool isShareCode(String value) =>
       RegExp(r'^[a-zA-Z0-9]{20}$').hasMatch(value);
 
-  Future<String> publish(QuestionPack pack, {required String ownerUid}) async {
+  String newCode() => _firestore.collection('shared_question_packs').doc().id;
+
+  /// Publishing again with the same [code] does nothing.
+  Future<String> publish(
+    QuestionPack pack, {
+    required String ownerUid,
+    String? code,
+  }) async {
     final questions = pack.questions
         .map((question) => question.toSharedJson())
         .toList();
@@ -23,10 +30,11 @@ class SharedQuestionPackStore {
         512 * 1024) {
       throw const FormatException('This pack is too large to share.');
     }
-    final doc = _firestore.collection('shared_question_packs').doc();
+    final doc = _firestore.collection('shared_question_packs').doc(code);
     // Use a transaction so the code is only shown after the server saves it.
     await _firestore.runTransaction<void>(
       (transaction) async {
+        if ((await transaction.get(doc)).exists) return;
         transaction.set(doc, {
           'ownerUid': ownerUid,
           'title': pack.title,

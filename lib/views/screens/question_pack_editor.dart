@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/app_spacing.dart';
 import '../../view_models/question_pack_editor_view_model.dart';
-import '../../data/local/question_pack_store.dart';
+import '../../models/question_pack.dart';
 import '../../models/trivia_question.dart';
 
 class QuestionPackEditor extends StatefulWidget {

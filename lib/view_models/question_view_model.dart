@@ -5,8 +5,6 @@ import 'package:flutter/foundation.dart';
 import '../core/game_engine.dart';
 import '../models/game_settings.dart';
 import '../models/match_result.dart';
-import '../data/local/sample_questions.dart';
-import '../data/api/trivia_api.dart';
 import '../models/trivia_question.dart';
 import '../repositories/trivia_repository.dart';
 
@@ -126,7 +124,7 @@ class QuestionViewModel extends ChangeNotifier {
     error = null;
     usingSamples = true;
     offline = false;
-    questions = sampleQuestions;
+    questions = TriviaRepository.samples;
     _game.start();
     _startQuestion();
   }

@@ -29,7 +29,6 @@ class AppBrand extends StatelessWidget {
           textAlign: TextAlign.center,
           style: theme.textTheme.headlineSmall?.copyWith(
             color: foregroundColor ?? theme.colorScheme.onSurface,
-            fontWeight: FontWeight.w700,
           ),
         ),
       ],

@@ -35,9 +35,10 @@ class AppSettings extends ChangeNotifier {
     );
   }
 
+  /// Notifications are on until the player turns them off.
   static Future<Set<NotificationKind>> loadNotifications() async => {
     for (final kind in NotificationKind.values)
-      if (await preferences.getBool(kind.key) == true) kind,
+      if (await preferences.getBool(kind.key) != false) kind,
   };
 
   Future<void> setTheme(ThemeMode value) async {

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_spacing.dart';
+import '../widgets/two_pane.dart';
 import '../../view_models/daily_challenge_view_model.dart';
-import '../../data/local/daily_progress.dart';
+import '../../models/daily_progress.dart';
 import '../widgets/voice_command_button.dart';
 import 'question_screen.dart';
 
@@ -63,19 +64,20 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 640),
+            constraints: const BoxConstraints(maxWidth: 880),
             child: ListenableBuilder(
               listenable: _model,
               builder: (context, _) => ListView(
                 padding: EdgeInsets.all(context.space.lg),
                 children: [
+                  TwoPane(first: [
                   Text(
                     _model.category.value,
                     style: Theme.of(context).textTheme.headlineSmall,
                   ),
                   SizedBox(height: context.space.sm),
                   const Text('${DailyChallengeViewModel.questionCount} questions'),
-                  SizedBox(height: context.space.lg),
+                  ], second: [
                   FutureBuilder<DailyProgress>(
                     future: _model.progress,
                     builder: (context, snapshot) {
@@ -98,6 +100,7 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
                       );
                     },
                   ),
+                  ]),
                 ],
               ),
             ),

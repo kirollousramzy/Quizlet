@@ -34,6 +34,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _model.notifications.tapped.addListener(_openNotification);
     _openNotification();
+    _model.askForNotifications();
     _model.startNotificationChecks();
   }
 

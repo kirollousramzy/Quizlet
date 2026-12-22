@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../data/local/player_store.dart';
+import '../data/local/quiz_database.dart';
 
 class PlayerRepository {
   /// [local] and [db] can be replaced in tests.
@@ -10,6 +11,9 @@ class PlayerRepository {
 
   final PlayerStore _local;
   final FirebaseFirestore _db;
+
+  /// Unlocks the encrypted database when the app starts.
+  static Future<void> openDatabase() => QuizDatabase.open();
 
   Future<LocalPlayer> open(LocalPlayer account) async {
     final saved = await _local.load(account.uid);

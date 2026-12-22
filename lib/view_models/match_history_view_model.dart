@@ -1,19 +1,19 @@
 import 'package:flutter/foundation.dart';
 
-import '../data/local/match_history_store.dart';
 import '../models/match_result.dart';
+import '../repositories/match_repository.dart';
 
 /// View-model of the match history: the saved rounds of one player and
 /// opening a round to review it.
 class MatchHistoryViewModel extends ChangeNotifier {
-  /// [store] can be replaced in tests.
-  MatchHistoryViewModel({required this.ownerUid, MatchHistoryStore? store})
-    : _store = store ?? MatchHistoryStore.instance;
+  /// [repository] can be replaced in tests.
+  MatchHistoryViewModel({required this.ownerUid, MatchRepository? repository})
+    : _repository = repository ?? MatchRepository();
 
   final String ownerUid;
-  final MatchHistoryStore _store;
+  final MatchRepository _repository;
 
-  late Future<List<MatchSummary>> matches = _store.loadHistory(ownerUid);
+  late Future<List<MatchSummary>> matches = _repository.loadHistory(ownerUid);
 
   /// The match being opened, so its row can show a spinner.
   String? openingId;
@@ -27,7 +27,7 @@ class MatchHistoryViewModel extends ChangeNotifier {
       match.playerCount == 1 ? 'Solo' : '${match.playerCount} players';
 
   void refresh() {
-    matches = _store.loadHistory(ownerUid);
+    matches = _repository.loadHistory(ownerUid);
     _notify();
   }
 
@@ -38,7 +38,7 @@ class MatchHistoryViewModel extends ChangeNotifier {
     openingId = summary.id;
     _notify();
     try {
-      return await _store.loadMatch(ownerUid, summary.id);
+      return await _repository.loadMatch(ownerUid, summary.id);
     } finally {
       openingId = null;
       _notify();

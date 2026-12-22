@@ -132,7 +132,6 @@ class LeaderboardCard extends StatelessWidget {
               child: Text(
                 mine ? '$name (You)' : name,
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  fontWeight: mine ? FontWeight.bold : FontWeight.normal,
                   color: mine ? colors.onPrimaryContainer : colors.onSurface,
                 ),
               ),

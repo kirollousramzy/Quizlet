@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/app_spacing.dart';
 import '../../models/game_settings.dart';
-import '../../data/local/player_store.dart';
+import '../../models/local_player.dart';
 import '../../view_models/profile_view_model.dart';
 import '../../view_models/question_view_model.dart';
 import 'results_screen.dart';

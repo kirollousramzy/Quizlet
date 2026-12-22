@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/app_spacing.dart';
+import '../widgets/two_pane.dart';
 import '../../models/game_settings.dart';
 import 'question_pack_editor.dart';
 import '../../view_models/question_packs_view_model.dart';
 import '../widgets/voice_command_button.dart';
 import 'question_screen.dart';
-import '../../data/firebase/shared_question_pack_store.dart';
+import '../../view_models/score_sync_controller.dart';
 
 class QuestionPacksScreen extends StatefulWidget {
   const QuestionPacksScreen({
@@ -88,8 +90,10 @@ class _QuestionPacksScreenState extends State<QuestionPacksScreen> {
 
   Future<void> _share(int id) => _run(
     () async {
-      final code = await _model.publish(id);
+      final (:code, :online) = await _model.publish(id);
       if (!mounted) return;
+      // Keeps trying to upload a pack that was shared offline.
+      if (!online) context.read<ScoreSyncController?>()?.sync();
       await showDialog<void>(
         context: context,
         builder: (dialogContext) => AlertDialog(
@@ -99,7 +103,11 @@ class _QuestionPacksScreenState extends State<QuestionPacksScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: context.space.md,
             children: [
-              const Text('A signed-in player can import a copy with this code.'),
+              Text(
+                online
+                    ? 'A signed-in player can import a copy with this code.'
+                    : 'This code will work once you are back online.',
+              ),
               SelectableText(code),
             ],
           ),
@@ -152,10 +160,7 @@ class _QuestionPacksScreenState extends State<QuestionPacksScreen> {
               enableSuggestions: false,
               onChanged: (value) => packCode = value,
               onFieldSubmitted: (_) => submit(),
-              validator: (value) =>
-                  SharedQuestionPackStore.isShareCode(value?.trim() ?? '')
-                  ? null
-                  : 'Enter the 20-character pack code.',
+              validator: QuestionPacksViewModel.validateCode,
             ),
           ),
           actions: [
@@ -194,7 +199,7 @@ class _QuestionPacksScreenState extends State<QuestionPacksScreen> {
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
+            constraints: const BoxConstraints(maxWidth: 880),
             child: ListenableBuilder(
               listenable: _model,
               builder: (context, _) => FutureBuilder<List<PackSummary>>(
@@ -217,6 +222,7 @@ class _QuestionPacksScreenState extends State<QuestionPacksScreen> {
     return ListView(
       padding: EdgeInsets.all(context.space.lg),
       children: [
+        TwoPane(first: [
         Wrap(
           spacing: context.space.md,
           runSpacing: context.space.sm,
@@ -233,7 +239,7 @@ class _QuestionPacksScreenState extends State<QuestionPacksScreen> {
             ),
           ],
         ),
-        SizedBox(height: context.space.lg),
+        ], second: [
         if (busy) const LinearProgressIndicator(),
         if (snapshot.hasError) ...[
           const Text('Could not load your packs.'),
@@ -275,6 +281,7 @@ class _QuestionPacksScreenState extends State<QuestionPacksScreen> {
                 ],
               ),
             ),
+        ]),
       ],
     );
   }

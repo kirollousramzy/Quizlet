@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 
 import '../models/game_settings.dart';
-import '../data/api/trivia_api.dart';
 import '../repositories/trivia_repository.dart';
 
 /// View-model of the game setup form: the categories from the API and the
@@ -22,7 +21,7 @@ class GameSetupViewModel extends ChangeNotifier {
   final TriviaRepository? _injectedTrivia;
   late final TriviaRepository _trivia = _injectedTrivia ?? TriviaRepository();
 
-  Map<int, String> categories = TriviaApi.basicCategories;
+  Map<int, String> categories = TriviaRepository.basicCategories;
   int categoryId = anyCategory;
   bool loadingCategories = true;
   bool categoryLoadFailed = false;

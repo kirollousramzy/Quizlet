@@ -1,9 +1,9 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 
-import '../data/local/player_store.dart';
+import '../models/local_player.dart';
+import '../repositories/player_repository.dart';
 import 'profile_view_model.dart';
-import '../data/local/quiz_database.dart';
 import 'score_sync_controller.dart';
 
 /// The saved data on the phone could not be opened.
@@ -23,7 +23,7 @@ class SessionViewModel {
     Future<void> Function()? openDatabase,
     Future<void> Function()? initializeFirebase,
     Stream<User?> Function()? userChanges,
-  }) : _openDatabase = openDatabase ?? (() => QuizDatabase.open()),
+  }) : _openDatabase = openDatabase ?? PlayerRepository.openDatabase,
        _initializeFirebase =
            initializeFirebase ?? (() => Firebase.initializeApp()),
        _userChanges =

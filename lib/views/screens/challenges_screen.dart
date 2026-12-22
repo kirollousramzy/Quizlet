@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/app_spacing.dart';
+import '../widgets/two_pane.dart';
 import 'challenge_details_screen.dart';
-import '../../data/firebase/challenge_store.dart';
+import '../../models/friend_challenge.dart';
 import '../../view_models/challenges_view_model.dart';
+import '../../view_models/score_sync_controller.dart';
 import '../widgets/voice_command_button.dart';
 import 'game_setup_screen.dart';
 
@@ -89,7 +92,10 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
     );
     if (!mounted || settings == null) return;
     final message = await _model.send(friend, settings);
-    if (mounted) _message(message);
+    if (!mounted) return;
+    _message(message);
+    // Keeps trying to upload a challenge that was sent offline.
+    context.read<ScoreSyncController?>()?.sync();
   }
 
   @override
@@ -113,7 +119,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 700),
+            constraints: const BoxConstraints(maxWidth: 880),
             child: ListenableBuilder(
               listenable: _model,
               builder: (context, _) => StreamBuilder<List<FriendChallenge>>(
@@ -138,6 +144,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
     return ListView(
       padding: EdgeInsets.all(context.space.lg),
       children: [
+        TwoPane(first: [
         Wrap(
           spacing: context.space.sm,
           runSpacing: context.space.sm,
@@ -156,7 +163,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
         ),
         SizedBox(height: context.space.md),
         const Text('To challenge someone, ask them for their friend code.'),
-        SizedBox(height: context.space.lg),
+        ], second: [
         SegmentedButton<bool>(
           segments: const [
             ButtonSegment(value: false, label: Text('Received')),
@@ -180,10 +187,11 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
               child: ListTile(
                 title: Text(challenge.category),
                 subtitle: Text(
-                  '${challenge.questionCount} questions · ${challenge.difficulty}',
+                  '${challenge.questionCount} questions · ${challenge.difficulty}'
+                  '${challenge.status.label}',
                 ),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(
+                onTap: challenge.status != ChallengeStatus.sent ? null : () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => ChallengeDetailsScreen(
                       id: challenge.id,
@@ -193,6 +201,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
                 ),
               ),
             ),
+        ]),
       ],
     );
   }

@@ -1,47 +1,10 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../models/friend_challenge.dart';
 import '../../models/game_settings.dart';
 import '../../models/trivia_question.dart';
 
-class FriendChallenge {
-  const FriendChallenge({
-    required this.id,
-    required this.senderUid,
-    required this.recipientUid,
-    required this.category,
-    required this.difficulty,
-    required this.questionCount,
-    required this.createdAt,
-  });
-
-  factory FriendChallenge.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
-    final data = doc.data()!;
-    return FriendChallenge(
-      id: doc.id,
-      senderUid: data['senderUid'] as String,
-      recipientUid: data['recipientUid'] as String,
-      category: data['category'] as String,
-      difficulty: data['difficulty'] as String,
-      questionCount: (data['questions'] as List).length,
-      createdAt: (data['createdAt'] as Timestamp?)?.toDate(),
-    );
-  }
-
-  final String id;
-  final String senderUid;
-  final String recipientUid;
-  final String category;
-  final String difficulty;
-  final int questionCount;
-  final DateTime? createdAt;
-
-  GameSettings get settings => GameSettings(
-    category: category,
-    difficulty: difficulty,
-    questionCount: questionCount,
-    playerNames: const [],
-  );
-}
+export '../../models/friend_challenge.dart';
 
 class ChallengeStore {
   const ChallengeStore(this._db);
@@ -53,6 +16,21 @@ class ChallengeStore {
   CollectionReference<Map<String, dynamic>> get _challenges =>
       _db.collection('challenges');
 
+  static FriendChallenge _read(DocumentSnapshot<Map<String, dynamic>> doc) {
+    final data = doc.data()!;
+    return FriendChallenge(
+      id: doc.id,
+      senderUid: data['senderUid'] as String,
+      recipientUid: data['recipientUid'] as String,
+      category: data['category'] as String,
+      difficulty: data['difficulty'] as String,
+      questions: data['questions'] as List,
+      createdAt: (data['createdAt'] as Timestamp?)?.toDate(),
+    );
+  }
+
+  String newId() => _challenges.doc().id;
+
   static bool isFriendCode(String value) =>
       RegExp(r'^[a-zA-Z0-9]{20,128}$').hasMatch(value);
 
@@ -62,7 +40,9 @@ class ChallengeStore {
       .set({'active': true})
       .timeout(_timeout);
 
+  /// Sending again with the same [id] never creates a second challenge.
   Future<void> send({
+    String? id,
     required String senderUid,
     required String recipientUid,
     required GameSettings settings,
@@ -77,22 +57,28 @@ class ChallengeStore {
       );
     }
     final friend = _db.collection('challenge_players').doc(recipientUid);
-    final challenge = _challenges.doc();
-    await _db.runTransaction<void>((transaction) async {
-      if (!(await transaction.get(friend)).exists) {
-        throw const FormatException('No player found for that friend code.');
-      }
-      transaction.set(challenge, {
-        'senderUid': senderUid,
-        'recipientUid': recipientUid,
-        'category': settings.category,
-        'difficulty': settings.difficulty,
-        'questions': [
-          for (final question in questions) question.toSharedJson(),
-        ],
-        'createdAt': FieldValue.serverTimestamp(),
-      });
-    }, timeout: _timeout);
+    final challenge = _challenges.doc(id);
+    try {
+      await _db.runTransaction<void>((transaction) async {
+        if (!(await transaction.get(friend)).exists) {
+          throw const FormatException('No player found for that friend code.');
+        }
+        transaction.set(challenge, {
+          'senderUid': senderUid,
+          'recipientUid': recipientUid,
+          'category': settings.category,
+          'difficulty': settings.difficulty,
+          'questions': [
+            for (final question in questions) question.toSharedJson(),
+          ],
+          'createdAt': FieldValue.serverTimestamp(),
+        });
+      }, timeout: _timeout);
+    } on FirebaseException catch (error) {
+      // The rules refuse a repeated upload if the first one was saved.
+      if (id == null || error.code != 'permission-denied') rethrow;
+      if (!(await challenge.get(_online)).exists) rethrow;
+    }
   }
 
   Query<Map<String, dynamic>> _forPlayer(String uid) => _challenges.where(
@@ -105,7 +91,7 @@ class ChallengeStore {
   List<FriendChallenge> _readList(
     QuerySnapshot<Map<String, dynamic>> snapshot,
   ) {
-    final challenges = snapshot.docs.map(FriendChallenge.fromDoc).toList();
+    final challenges = snapshot.docs.map(_read).toList();
     challenges.sort(
       (a, b) => (b.createdAt?.millisecondsSinceEpoch ?? 0).compareTo(
         a.createdAt?.millisecondsSinceEpoch ?? 0,
@@ -123,7 +109,7 @@ class ChallengeStore {
   Stream<FriendChallenge?> watchChallenge(String id) => _challenges
       .doc(id)
       .snapshots()
-      .map((doc) => doc.exists ? FriendChallenge.fromDoc(doc) : null);
+      .map((doc) => doc.exists ? _read(doc) : null);
 
   Future<List<TriviaQuestion>> loadQuestions(String id) async {
     final doc = await _challenges.doc(id).get();

@@ -1,46 +1,45 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
-import '../data/local/question_pack_store.dart';
-import '../data/firebase/shared_question_pack_store.dart';
+import '../models/question_pack.dart';
+import '../repositories/question_pack_repository.dart';
 
-typedef PackSummary = ({int id, String title, int questionCount});
+export '../repositories/question_pack_repository.dart' show PackSummary;
 
 /// View-model of the question packs list: loading, sharing and importing
 /// packs. Navigation and dialogs stay in the screen.
 class QuestionPacksViewModel extends ChangeNotifier {
-  /// [store] and [sharedStore] can be replaced in tests.
+  /// [repository] can be replaced in tests.
   QuestionPacksViewModel({
     required this.ownerUid,
     required this.canShare,
-    QuestionPackStore? store,
-    SharedQuestionPackStore? sharedStore,
-  }) : _store = store ?? QuestionPackStore(),
-       _injectedShared = sharedStore;
+    QuestionPackRepository? repository,
+  }) : _repository = repository ?? QuestionPackRepository();
 
   final String ownerUid;
 
   /// Guests can play their own packs but cannot share or import them.
   final bool canShare;
-  final QuestionPackStore _store;
-  final SharedQuestionPackStore? _injectedShared;
-  late final SharedQuestionPackStore _shared =
-      _injectedShared ?? SharedQuestionPackStore(FirebaseFirestore.instance);
+  final QuestionPackRepository _repository;
 
-  late Future<List<PackSummary>> packs = _store.list(ownerUid);
+  late Future<List<PackSummary>> packs = _repository.list(ownerUid);
 
   /// True while an action runs, so a second one cannot start.
   bool busy = false;
 
   bool _disposed = false;
 
+  static String? validateCode(String? value) =>
+      QuestionPackRepository.isShareCode(value?.trim() ?? '')
+      ? null
+      : 'Enter the 20-character pack code.';
+
   void refresh() {
-    packs = _store.list(ownerUid);
+    packs = _repository.list(ownerUid);
     _notify();
   }
 
   Future<QuestionPack> loadPack(int id) async {
-    final pack = await _store.load(ownerUid, id);
+    final pack = await _repository.load(ownerUid, id);
     if (pack == null) {
       throw const FormatException('This pack could not be found.');
     }
@@ -69,13 +68,13 @@ class QuestionPacksViewModel extends ChangeNotifier {
     }
   }
 
-  /// Uploads pack [id] and returns its share code.
-  Future<String> publish(int id) async {
+  /// Shares pack [id] and returns its code. Offline the upload is queued.
+  Future<({String code, bool online})> publish(int id) async {
     if (!canShare) {
       throw const FormatException('Sign in with an account to share packs.');
     }
     final pack = await loadPack(id);
-    return _shared.publish(pack, ownerUid: ownerUid);
+    return _repository.share(pack, ownerUid: ownerUid);
   }
 
   /// Saves a copy of the shared pack with [code] and reloads the list.
@@ -85,8 +84,8 @@ class QuestionPacksViewModel extends ChangeNotifier {
         'Sign in with an account to import shared packs.',
       );
     }
-    final pack = await _shared.fetch(code);
-    await _store.save(
+    final pack = await _repository.fetch(code);
+    await _repository.save(
       ownerUid: ownerUid,
       title: pack.title,
       questions: pack.questions,

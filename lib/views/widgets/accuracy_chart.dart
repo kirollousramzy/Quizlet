@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../../core/app_spacing.dart';
-import '../../data/local/accuracy_store.dart';
+import '../../models/accuracy_stats.dart';
 
 /// Profile card with accuracy charts: correct answers per category and the
 /// accuracy of the latest solo matches. Colours come from the theme.
@@ -173,7 +173,7 @@ class _CategoryBar extends StatelessWidget {
             ],
           ),
           ClipRRect(
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(context.space.radius),
             child: LinearProgressIndicator(
               value: point.ratio,
               minHeight: 10,
